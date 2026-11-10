@@ -267,11 +267,3 @@ Riscos e plano B
 | O Charles não consegue informar o consumo de ingredientes por pedido | Média / médio | Estoque só com entrada, ajuste manual e alerta de mínimo (H06 e H07); H10 fica de fora. |
 | Funcionários não adotam o app no horário de pico | Média / alto | Interface com poucos toques, treino de 15 minutos e piloto primeiro em horário calmo; ajustar a partir do teste da semana 17. |
 | Hospedagem gratuita fora do ar ou com limite estourado | Baixa / alto | Migrations versionadas permitem trocar de provedor; backup exportado por semana. | 
-
-7. O que fica depois da entrega
-
-• Quem opera: Charles (admin) e os 2 funcionários da loja.
-• Manutenção técnica: a equipe, mediante acordo com a loja. [PREENCHER: definir prazo e quem atende.]
-• Custo mensal estimado: [PREENCHER: hospedagem e domínio, se houver.]
-• Licença do código: a definir entre a equipe, a instituição e a organização parceira antes da entrega final.
-• Uso futuro: o Charles tem interesse em levar o sistema a outras unidades; fidelidade e pagamento no app ficam como evolução.
