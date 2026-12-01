@@ -15,8 +15,8 @@ import { HealthController } from './health.controller';
         username: config.get('DB_USER'),
         password: config.get('DB_PASS'),
         database: config.get('DB_NAME'),
-        autoLoadEntities: true,
-        synchronize: false, // quem altera o banco são as migrations
+        entities: [__dirname + '/**/*.entity{.ts,.js}'],
+        synchronize: false,
       }),
     }),
   ],
