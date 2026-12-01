@@ -1,3 +1,4 @@
+import { ItensCardapioModule } from './itens-cardapio/itens-cardapio.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -23,6 +24,7 @@ import { UsuariosModule } from './usuarios/usuarios.module';
     }),
     UsuariosModule,
     AuthModule,
+    ItensCardapioModule,
   ],
   controllers: [HealthController],
 })
