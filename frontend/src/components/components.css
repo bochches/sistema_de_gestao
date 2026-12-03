@@ -37,6 +37,74 @@
   background: var(--cor-azul-suave);
 }
 
+/* ---------- Campo de formulário ---------- */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo__rotulo {
+  font-weight: 600;
+  color: var(--cor-marinho);
+}
+
+.campo__caixa {
+  position: relative;
+}
+
+.campo__input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+}
+
+/* Espaço à direita para o botão de olho não ficar por cima do texto */
+.campo__input[type='password'],
+.campo__caixa:has(.campo__olho) .campo__input {
+  padding-right: 48px;
+}
+
+.campo__input:focus {
+  outline: none;
+  border-color: var(--cor-azul);
+  box-shadow: 0 0 0 3px var(--cor-azul-suave);
+}
+
+.campo__input--erro {
+  border-color: var(--cor-erro);
+}
+
+.campo__olho {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+}
+
+.campo__olho:hover {
+  background: var(--cor-azul-suave);
+  color: var(--cor-marinho);
+}
+
+.campo__erro {
+  font-size: 0.875rem;
+  color: var(--cor-erro);
+}
+
 /* ---------- Card ---------- */
 .card {
   background: var(--cor-superficie);
