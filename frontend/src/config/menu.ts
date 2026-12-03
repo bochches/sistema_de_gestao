@@ -5,7 +5,7 @@ export interface ItemMenu {
   rotulo: string
   caminho: string
   icone: LucideIcon
-  /** Quem pode ver este item. Será usado quando o login existir (ETAPA 2). */
+  /** Quem pode ver este item e abrir a rota */
   papeis: Papel[]
 }
 
@@ -19,3 +19,8 @@ export const itensMenu: ItemMenu[] = [
   { rotulo: 'Novo pedido', caminho: '/pedidos/novo', icone: PlusCircle, papeis: ['admin', 'funcionario'] },
   { rotulo: 'Fila de pedidos', caminho: '/pedidos/fila', icone: ClipboardList, papeis: ['admin', 'funcionario'] },
 ]
+
+/** Papéis que podem abrir uma rota, usando a mesma lista do menu (uma única fonte). */
+export function papeisDoCaminho(caminho: string): Papel[] | undefined {
+  return itensMenu.find((item) => item.caminho === caminho)?.papeis
+}

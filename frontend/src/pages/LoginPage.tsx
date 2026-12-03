@@ -1,9 +1,9 @@
 import { IceCreamBowl, LogIn } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import Button from '../components/Button'
 import Input from '../components/Input'
-import { login } from '../services/authService'
+import { useAuth } from '../contexts/useAuth'
 import { mensagemDeErro } from '../services/erros'
 import './LoginPage.css'
 
@@ -26,11 +26,15 @@ function validar(email: string, senha: string): ErrosLogin {
 
 /**
  * Tela de login. Fica fora do layout principal (sem menu e cabeçalho).
- * Valida os campos e envia para a API (POST /auth/login).
- * Guardar a sessão e proteger as rotas entra no próximo commit.
+ * Valida os campos e entra pelo AuthProvider, que chama a API e guarda a sessão.
  */
 function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const { usuario, entrar } = useAuth()
+  // Página que a pessoa tentou abrir antes de ser mandada para o login
+  const destino = (location.state as { de?: string } | null)?.de ?? '/dashboard'
+
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [erros, setErros] = useState<ErrosLogin>({})
@@ -48,16 +52,17 @@ function LoginPage() {
 
     setEnviando(true)
     try {
-      await login(email.trim(), senha)
-      // PROVISÓRIO: no próximo commit o token e o usuário serão guardados antes de navegar.
-      navigate('/dashboard')
+      await entrar(email.trim(), senha)
+      navigate(destino, { replace: true })
     } catch (erro) {
       // Ex.: 401 → "E-mail ou senha inválidos" (mensagem vinda da própria API)
       setErroGeral(mensagemDeErro(erro))
-    } finally {
-      setEnviando(false) // roda com sucesso ou com erro
+      setEnviando(false)
     }
   }
+
+  // Quem já está logado não precisa ver o login de novo
+  if (usuario && !enviando) return <Navigate to={destino} replace />
 
   return (
     <div className="login">

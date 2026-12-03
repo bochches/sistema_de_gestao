@@ -1,6 +1,7 @@
 import { IceCreamBowl, X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { itensMenu } from '../config/menu'
+import { useAuth } from '../contexts/useAuth'
 
 interface SidebarProps {
   aberto: boolean
@@ -14,6 +15,10 @@ interface SidebarProps {
  * O NavLink marca automaticamente o item da página atual com a classe "active".
  */
 function Sidebar({ aberto, aoFechar }: SidebarProps) {
+  const { usuario } = useAuth()
+  // Mostra só os itens que o papel do usuário pode acessar
+  const itensVisiveis = itensMenu.filter((item) => usuario && item.papeis.includes(usuario.papel))
+
   return (
     <>
       {/* Fundo escuro atrás do menu no celular; clicar nele fecha o menu */}
@@ -31,7 +36,7 @@ function Sidebar({ aberto, aoFechar }: SidebarProps) {
         </div>
 
         <nav className="sidebar__nav">
-          {itensMenu.map(({ rotulo, caminho, icone: Icone }) => (
+          {itensVisiveis.map(({ rotulo, caminho, icone: Icone }) => (
             <NavLink key={caminho} to={caminho} className="sidebar__link" onClick={aoFechar}>
               <Icone size={20} aria-hidden />
               {rotulo}
