@@ -1,17 +1,20 @@
-import { CheckCircle2, Loader2, RefreshCw } from 'lucide-react'
+import { CheckCircle2, CloudOff, Loader2, RefreshCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import Button from '../components/Button'
 import Card from '../components/Card'
 import PageHeader from '../components/PageHeader'
 import FormCliente, { type ErrosCliente } from '../components/pedido/FormCliente'
 import MontarItem from '../components/pedido/MontarItem'
+import PendentesDeEnvio from '../components/pedido/PendentesDeEnvio'
 import ResumoPedido from '../components/pedido/ResumoPedido'
+import { usePendentes } from '../contexts/usePendentes'
 import { listarCardapio } from '../services/cardapioService'
-import { mensagemDeErro } from '../services/erros'
+import { ehFalhaDeConexao, mensagemDeErro } from '../services/erros'
 import { criarPedido } from '../services/pedidosService'
-import type { DadosCliente, ItemNoCarrinho, NovoPedidoApi } from '../types/novoPedido'
+import type { DadosCliente, ItemNoCarrinho, NovoPedidoApi, PedidoPendente } from '../types/novoPedido'
 import type { ItemCardapio, Pedido } from '../types/pedido'
 import { emCentavos, formatarReais } from '../utils/dinheiro'
+import { totalCarrinho } from '../utils/pedido'
 import { novoUuid } from '../utils/uuid'
 import './NovoPedidoPage.css'
 
@@ -51,10 +54,28 @@ function montarCorpo(id: string, dados: DadosCliente, itens: ItemNoCarrinho[]): 
   }
 }
 
+/** Monta o registro que fica guardado no aparelho quando não há conexão (H09). */
+function montarPendente(corpo: NovoPedidoApi, itens: ItemNoCarrinho[]): PedidoPendente {
+  const descricao = itens
+    .map((i) => {
+      const extras = i.extras.length > 0 ? ` (${i.extras.map((e) => e.nome).join(', ')})` : ''
+      return `${i.quantidade}× Açaí ${i.tamanho.nome}${extras}`
+    })
+    .join('; ')
+  return {
+    id: corpo.id,
+    corpo,
+    guardadoEm: new Date().toISOString(),
+    descricao,
+    totalEstimado: totalCarrinho(itens),
+  }
+}
+
 /**
  * Tela de novo pedido.
  * O cardápio vem de GET /itens-cardapio?ativo=true (só itens que podem ser vendidos).
  * Ao finalizar, envia para POST /pedidos e só limpa a tela depois que a API confirma.
+ * Sem conexão, o pedido fica guardado no aparelho como "pendente de envio" (H09).
  */
 function NovoPedidoPage() {
   const [cardapio, setCardapio] = useState<ItemCardapio[]>([])
@@ -73,6 +94,8 @@ function NovoPedidoPage() {
   const [enviando, setEnviando] = useState(false)
   const [erroEnvio, setErroEnvio] = useState('')
   const [registrado, setRegistrado] = useState<Pedido | null>(null)
+  const [guardadoNoAparelho, setGuardadoNoAparelho] = useState<string | null>(null) // nome do cliente
+  const { guardar } = usePendentes()
 
   useEffect(() => {
     let ativo = true
@@ -98,6 +121,14 @@ function NovoPedidoPage() {
     setIdPedido(novoUuid())
     setErroEnvio('')
     setRegistrado(null)
+    setGuardadoNoAparelho(null)
+  }
+
+  /** Limpa a tela para o próximo pedido (com um id novo). */
+  function limparParaProximo() {
+    setCliente(CLIENTE_INICIAL)
+    setItens([])
+    setIdPedido(novoUuid())
   }
 
   function mudarCliente(parcial: Partial<DadosCliente>) {
@@ -126,16 +157,27 @@ function NovoPedidoPage() {
     setEnviando(true)
     setErroEnvio('')
     setRegistrado(null)
+    setGuardadoNoAparelho(null)
+    const corpo = montarCorpo(idPedido, cliente, itens)
     try {
-      const pedido = await criarPedido(montarCorpo(idPedido, cliente, itens))
+      const pedido = await criarPedido(corpo)
       // A API confirmou: agora sim limpamos a tela para o próximo pedido.
       setRegistrado(pedido)
-      setCliente(CLIENTE_INICIAL)
-      setItens([])
-      setIdPedido(novoUuid())
+      limparParaProximo()
     } catch (e) {
-      // Nada é apagado: o atendente corrige ou tenta de novo com o mesmo id.
-      setErroEnvio(mensagemDeErro(e))
+      if (!ehFalhaDeConexao(e)) {
+        // A API respondeu com um erro (ex.: regra de negócio): nada é apagado, o atendente corrige.
+        setErroEnvio(mensagemDeErro(e))
+        return
+      }
+      // Sem conexão: guarda o pedido no aparelho para enviar depois, com o MESMO id.
+      try {
+        await guardar(montarPendente(corpo, itens))
+        setGuardadoNoAparelho(corpo.clienteNome)
+        limparParaProximo()
+      } catch {
+        setErroEnvio('Sem conexão e não foi possível guardar o pedido neste aparelho. Anote o pedido e tente de novo.')
+      }
     } finally {
       setEnviando(false)
     }
@@ -144,6 +186,8 @@ function NovoPedidoPage() {
   return (
     <>
       <PageHeader titulo="Novo pedido" descricao="Registre um pedido do balcão, WhatsApp ou Instagram" />
+
+      <PendentesDeEnvio />
 
       {carregando && <p className="novo-pedido__status">Carregando cardápio...</p>}
 
@@ -195,6 +239,15 @@ function NovoPedidoPage() {
                   <span>
                     Pedido <strong>nº {registrado.numeroDia}</strong> registrado para {registrado.clienteNome}.
                     Total: <strong>{formatarReais(emCentavos(registrado.total))}</strong>
+                  </span>
+                </p>
+              )}
+              {guardadoNoAparelho && (
+                <p className="novo-pedido__offline" role="status">
+                  <CloudOff size={20} aria-hidden />
+                  <span>
+                    Sem conexão. O pedido de <strong>{guardadoNoAparelho}</strong> foi guardado neste aparelho e está{' '}
+                    <strong>pendente de envio</strong>. Ele só entra na fila quando a API confirmar.
                   </span>
                 </p>
               )}

@@ -201,3 +201,33 @@
     padding: 0 16px;
   }
 }
+
+/* ---------- Indicador de pedidos pendentes de envio (offline) ---------- */
+.header__pendentes {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #fff4d1;
+  color: #7a5200;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.header__pendentes:hover {
+  background: #ffe9a8;
+}
+
+.header__pendentes + .header__usuario {
+  margin-left: 16px;
+}
+
+@media (max-width: 600px) {
+  /* No celular fica só o ícone e o número */
+  .header__pendentes span {
+    display: none;
+  }
+}

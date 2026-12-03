@@ -259,3 +259,81 @@ fieldset.novo-pedido {
   flex-shrink: 0;
   margin-top: 1px;
 }
+
+/* ---------- Pedidos guardados sem conexão (offline) ---------- */
+.novo-pedido__offline {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--raio);
+  background: #fff4d1;
+  color: #7a5200;
+}
+
+.novo-pedido__offline svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.pendentes {
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid #f3d27a;
+  border-radius: var(--raio);
+  background: #fffaf0;
+}
+
+.pendentes__topo {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  color: #7a5200;
+}
+
+.pendentes__topo svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.pendentes__topo h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.pendentes__topo p {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+}
+
+.pendentes__lista {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pendentes__lista li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #f3e2b3;
+}
+
+.pendentes__lista li > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pendentes__lista li span {
+  font-size: 0.875rem;
+  color: var(--cor-texto-suave);
+}
+
+.pendentes__total {
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--cor-marinho) !important;
+}

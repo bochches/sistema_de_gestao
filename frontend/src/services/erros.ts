@@ -28,3 +28,12 @@ export function mensagemDeErro(erro: unknown): string {
 export function codigoDoErro(erro: unknown): string | undefined {
   return isAxiosError<ErroApi>(erro) ? erro.response?.data?.erro?.codigo : undefined
 }
+
+/**
+ * true quando a requisição nem chegou a ter resposta do servidor:
+ * sem internet, API fora do ar ou tempo esgotado. Nesses casos vale guardar e tentar depois.
+ * Se o servidor respondeu (mesmo com erro), NÃO é falha de conexão.
+ */
+export function ehFalhaDeConexao(erro: unknown): boolean {
+  return isAxiosError(erro) && !erro.response
+}

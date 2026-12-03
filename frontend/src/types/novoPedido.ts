@@ -21,6 +21,19 @@ export interface NovoPedidoApi {
   itens: { tamanhoId: string; quantidade: number; extras?: string[] }[]
 }
 
+/**
+ * Pedido que não conseguiu ser enviado por falta de conexão e ficou guardado
+ * no aparelho (IndexedDB) até a API confirmar o recebimento (critério H09).
+ * Guarda só o necessário para reenviar e para mostrar na tela: nada de token ou senha.
+ */
+export interface PedidoPendente {
+  id: string // o mesmo UUID do pedido: reenviar não duplica
+  corpo: NovoPedidoApi // exatamente o que será enviado para POST /pedidos
+  guardadoEm: string // data/hora ISO; define a ordem de envio
+  descricao: string // ex.: "1× Açaí G (Granola, Morango)"
+  totalEstimado: number // em centavos; o valor oficial é calculado pela API
+}
+
 /** Dados do cliente e da entrega preenchidos na tela (critério H03). */
 export interface DadosCliente {
   clienteNome: string
