@@ -54,12 +54,13 @@
   color: var(--cor-texto-suave);
 }
 
-.login__aviso {
+.login__erro {
   margin: 0;
   padding: 12px 14px;
   border-radius: var(--raio);
-  background: var(--cor-azul-suave);
-  color: var(--cor-marinho);
+  background: #fdecec;
+  border: 1px solid var(--cor-erro);
+  color: #9b2c2c;
 }
 
 /* Tablet e celular: a marca vira uma faixa no topo */

@@ -1,7 +1,10 @@
 import { IceCreamBowl, LogIn } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Button from '../components/Button'
 import Input from '../components/Input'
+import { login } from '../services/authService'
+import { mensagemDeErro } from '../services/erros'
 import './LoginPage.css'
 
 interface ErrosLogin {
@@ -23,25 +26,37 @@ function validar(email: string, senha: string): ErrosLogin {
 
 /**
  * Tela de login. Fica fora do layout principal (sem menu e cabeçalho).
- * Nesta parte só existe o formulário com validação.
- * O envio para a API (POST /auth/login) entra no próximo commit.
+ * Valida os campos e envia para a API (POST /auth/login).
+ * Guardar a sessão e proteger as rotas entra no próximo commit.
  */
 function LoginPage() {
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [erros, setErros] = useState<ErrosLogin>({})
-  const [aviso, setAviso] = useState('')
+  const [erroGeral, setErroGeral] = useState('')
+  const [enviando, setEnviando] = useState(false)
 
-  function aoEnviar(evento: FormEvent<HTMLFormElement>) {
+  // "async" porque precisamos esperar a resposta da API
+  async function aoEnviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault() // impede o navegador de recarregar a página
-    setAviso('')
+    setErroGeral('')
 
     const encontrados = validar(email, senha)
     setErros(encontrados)
     if (Object.keys(encontrados).length > 0) return
 
-    // PROVISÓRIO: a chamada à API será feita no próximo commit.
-    setAviso('Formulário válido. A integração com a API será feita no próximo passo.')
+    setEnviando(true)
+    try {
+      await login(email.trim(), senha)
+      // PROVISÓRIO: no próximo commit o token e o usuário serão guardados antes de navegar.
+      navigate('/dashboard')
+    } catch (erro) {
+      // Ex.: 401 → "E-mail ou senha inválidos" (mensagem vinda da própria API)
+      setErroGeral(mensagemDeErro(erro))
+    } finally {
+      setEnviando(false) // roda com sucesso ou com erro
+    }
   }
 
   return (
@@ -80,15 +95,17 @@ function LoginPage() {
             erro={erros.senha}
           />
 
-          {aviso && (
-            <p className="login__aviso" role="status">
-              {aviso}
+          {/* role="alert" faz o leitor de tela anunciar o erro assim que ele aparece */}
+          {erroGeral && (
+            <p className="login__erro" role="alert">
+              {erroGeral}
             </p>
           )}
 
-          <Button type="submit">
+          {/* Desabilitado durante o envio para evitar cliques repetidos */}
+          <Button type="submit" disabled={enviando}>
             <LogIn size={18} aria-hidden />
-            Entrar
+            {enviando ? 'Entrando...' : 'Entrar'}
           </Button>
         </form>
       </main>

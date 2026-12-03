@@ -1,7 +1,5 @@
 import { ClipboardList, LayoutDashboard, PlusCircle, type LucideIcon } from 'lucide-react'
-
-/** Papéis que existem no back-end (usuario.entity.ts). */
-export type Papel = 'admin' | 'funcionario' | 'entregador'
+import type { Papel } from '../types/auth'
 
 export interface ItemMenu {
   rotulo: string
