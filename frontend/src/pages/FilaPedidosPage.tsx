@@ -3,9 +3,11 @@ import { useEffect, useState } from 'react'
 import Button from '../components/Button'
 import Card from '../components/Card'
 import PageHeader from '../components/PageHeader'
+import AcoesStatus from '../components/pedido/AcoesStatus'
 import CartaoPedido from '../components/pedido/CartaoPedido'
-import { mensagemDeErro } from '../services/erros'
-import { listarPedidos } from '../services/pedidosService'
+import { nomeStatus } from '../config/statusPedido'
+import { codigoDoErro, mensagemDeErro } from '../services/erros'
+import { listarPedidos, mudarStatusPedido } from '../services/pedidosService'
 import type { Pedido, StatusPedido } from '../types/pedido'
 import { hojeNaLoja, horaNaLoja } from '../utils/datas'
 import './FilaPedidosPage.css'
@@ -23,6 +25,7 @@ type Aba = 'fila' | 'finalizados'
  * - A API já devolve em ordem de chegada; a tela não reordena.
  * - "Na fila": recebido, em preparação e pronto.
  * - "Finalizados": entregues e cancelados saem da fila, mas continuam consultáveis.
+ * - Cada cartão tem botões para avançar o status ou cancelar (critério H05).
  */
 function FilaPedidosPage() {
   const [pedidos, setPedidos] = useState<Pedido[]>([])
@@ -32,6 +35,11 @@ function FilaPedidosPage() {
   const [atualizadoEm, setAtualizadoEm] = useState<string | null>(null)
   const [tentativa, setTentativa] = useState(0)
   const [aba, setAba] = useState<Aba>('fila')
+
+  // Mudança de status (critério H05)
+  const [mudandoId, setMudandoId] = useState<string | null>(null)
+  const [erroAcao, setErroAcao] = useState('')
+  const [avisoAcao, setAvisoAcao] = useState('')
 
   useEffect(() => {
     let ativo = true
@@ -65,6 +73,29 @@ function FilaPedidosPage() {
   function atualizar() {
     setAtualizando(true)
     setTentativa((n) => n + 1)
+  }
+
+  async function mudarStatus(pedido: Pedido, status: StatusPedido) {
+    if (mudandoId) return // um pedido por vez, evita clique duplo
+    setMudandoId(pedido.id)
+    setErroAcao('')
+    setAvisoAcao('')
+    try {
+      // A tela só muda depois que a API confirma, usando o pedido que ela devolveu.
+      const atualizado = await mudarStatusPedido(pedido.id, status)
+      setPedidos((lista) => lista.map((p) => (p.id === atualizado.id ? atualizado : p)))
+      setAvisoAcao(`Pedido #${atualizado.numeroDia} agora está: ${nomeStatus[atualizado.status]}.`)
+    } catch (e) {
+      // Ex.: outro aparelho já mudou o status (409). Mostra o motivo e busca a fila atualizada.
+      const motivo =
+        codigoDoErro(e) === 'TRANSICAO_INVALIDA'
+          ? 'o status já tinha sido alterado (talvez em outro aparelho). A fila foi atualizada; confira e tente de novo.'
+          : mensagemDeErro(e)
+      setErroAcao(`Pedido #${pedido.numeroDia}: ${motivo}`)
+      atualizar()
+    } finally {
+      setMudandoId(null)
+    }
   }
 
   const naFila = pedidos.filter((p) => STATUS_NA_FILA.includes(p.status))
@@ -112,6 +143,18 @@ function FilaPedidosPage() {
         </p>
       )}
 
+      {erroAcao && (
+        <p className="fila__erro" role="alert">
+          {erroAcao}
+        </p>
+      )}
+
+      {avisoAcao && (
+        <p className="fila__aviso" role="status">
+          {avisoAcao}
+        </p>
+      )}
+
       {!carregando && !erro && visiveis.length === 0 && (
         <Card>
           <p className="fila__status">
@@ -123,7 +166,13 @@ function FilaPedidosPage() {
       {!carregando && visiveis.length > 0 && (
         <div className="fila__lista">
           {visiveis.map((pedido) => (
-            <CartaoPedido key={pedido.id} pedido={pedido} />
+            <CartaoPedido key={pedido.id} pedido={pedido}>
+              <AcoesStatus
+                pedido={pedido}
+                enviando={mudandoId === pedido.id}
+                aoMudar={(status) => mudarStatus(pedido, status)}
+              />
+            </CartaoPedido>
           ))}
         </div>
       )}

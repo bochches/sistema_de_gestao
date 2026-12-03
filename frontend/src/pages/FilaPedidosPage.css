@@ -197,3 +197,42 @@
     justify-content: space-between;
   }
 }
+
+/* ---------- Mudança de status ---------- */
+.fila__aviso {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: var(--raio);
+  background: #e7f6ec;
+  color: #14532d;
+}
+
+.acoes-status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.acoes-status--confirmar {
+  flex-basis: 100%;
+  align-items: center;
+  padding: 10px;
+  border-radius: 8px;
+  background: #fdecec;
+}
+
+.acoes-status--confirmar span {
+  flex: 1;
+  min-width: 140px;
+  font-weight: 600;
+  color: #a12b2b;
+}
+
+.botao.acoes-status__perigo {
+  background: var(--cor-erro);
+}
+
+.botao.acoes-status__perigo:hover:not(:disabled) {
+  background: #b83838;
+}

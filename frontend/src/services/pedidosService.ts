@@ -27,3 +27,13 @@ export async function criarPedido(pedido: NovoPedidoApi): Promise<Pedido> {
   const resposta = await api.post<Pedido>('/pedidos', pedido)
   return resposta.data
 }
+
+/**
+ * Muda o status de um pedido. Rota: PATCH /pedidos/:id/status
+ * A API só aceita a próxima etapa (ou cancelar antes de entregue) e grava quem mudou e quando.
+ * Se a mudança não for permitida (ex.: outro aparelho já mudou), responde 409.
+ */
+export async function mudarStatusPedido(id: string, status: StatusPedido): Promise<Pedido> {
+  const resposta = await api.patch<Pedido>(`/pedidos/${id}/status`, { status })
+  return resposta.data
+}

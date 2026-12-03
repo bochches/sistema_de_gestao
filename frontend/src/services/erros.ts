@@ -23,3 +23,8 @@ export function mensagemDeErro(erro: unknown): string {
   }
   return 'Ocorreu um erro inesperado. Tente novamente.'
 }
+
+/** Código de erro enviado pela API (ex.: "TRANSICAO_INVALIDA"), se houver. */
+export function codigoDoErro(erro: unknown): string | undefined {
+  return isAxiosError<ErroApi>(erro) ? erro.response?.data?.erro?.codigo : undefined
+}
