@@ -270,3 +270,12 @@
   background: #fdecec;
   color: #a12b2b;
 }
+
+/* Botão vermelho para ações que não têm volta (cancelar pedido, descartar) */
+.botao.acoes-status__perigo {
+  background: var(--cor-erro);
+}
+
+.botao.acoes-status__perigo:hover:not(:disabled) {
+  background: #b83838;
+}

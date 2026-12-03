@@ -32,6 +32,8 @@ export interface PedidoPendente {
   guardadoEm: string // data/hora ISO; define a ordem de envio
   descricao: string // ex.: "1× Açaí G (Granola, Morango)"
   totalEstimado: number // em centavos; o valor oficial é calculado pela API
+  /** Preenchido quando a API RECUSOU o pedido (ex.: item desativado). Não é reenviado sozinho. */
+  recusadoPelaApi?: string
 }
 
 /** Dados do cliente e da entrega preenchidos na tela (critério H03). */

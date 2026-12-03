@@ -314,20 +314,23 @@ fieldset.novo-pedido {
 }
 
 .pendentes__lista li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
   padding: 10px 0;
   border-top: 1px solid #f3e2b3;
 }
 
-.pendentes__lista li > div {
+.pendentes__linha {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pendentes__linha > div {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-.pendentes__lista li span {
+.pendentes__linha span {
   font-size: 0.875rem;
   color: var(--cor-texto-suave);
 }
@@ -336,4 +339,84 @@ fieldset.novo-pedido {
   font-weight: 700;
   white-space: nowrap;
   color: var(--cor-marinho) !important;
+}
+
+.pendentes__topo > div {
+  flex: 1;
+}
+
+/* Pedido que a API recusou: precisa de ação do atendente */
+.pendentes__item--recusado .pendentes__linha strong {
+  color: var(--cor-erro);
+}
+
+.pendentes__recusa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #fdecec;
+  color: #a12b2b;
+  font-size: 0.875rem;
+}
+
+.pendentes__recusa p {
+  flex: 1;
+  min-width: 200px;
+  margin: 0;
+}
+
+.pendentes__confirmar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pendentes__confirmar span {
+  font-weight: 600;
+}
+
+/* Aviso de pendentes enviados com sucesso */
+.pendentes__enviados {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 0 20px;
+  padding: 10px 12px;
+  border-radius: var(--raio);
+  background: #e7f6ec;
+  color: #14532d;
+}
+
+.pendentes__enviados svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.pendentes__enviados span {
+  flex: 1;
+}
+
+.pendentes__enviados button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .pendentes__topo {
+    flex-wrap: wrap;
+  }
+
+  .pendentes__topo .botao {
+    width: 100%;
+  }
 }
