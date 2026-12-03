@@ -205,3 +205,32 @@
     position: static;
   }
 }
+
+/* ---------- Coluna principal e finalização ---------- */
+.novo-pedido__principal {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.resumo__acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.novo-pedido__finalizar {
+  width: 100%;
+  min-height: 52px;
+  font-size: 1.05rem;
+}
+
+.novo-pedido__aviso {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--raio);
+  background: var(--cor-azul-suave);
+  color: var(--cor-marinho);
+}

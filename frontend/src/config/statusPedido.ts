@@ -1,4 +1,4 @@
-import type { CanalPedido, StatusPedido } from '../types/pedido'
+import type { CanalPedido, StatusPedido, TipoPedido } from '../types/pedido'
 
 /** Nome de cada status para mostrar na tela (a API usa os valores sem acento). */
 export const nomeStatus: Record<StatusPedido, string> = {
@@ -14,4 +14,10 @@ export const nomeCanal: Record<CanalPedido, string> = {
   balcao: 'Balcão',
   whatsapp: 'WhatsApp',
   instagram: 'Instagram',
+}
+
+/** Nome de cada tipo de pedido para mostrar na tela. */
+export const nomeTipo: Record<TipoPedido, string> = {
+  retirada: 'Retirada',
+  entrega: 'Entrega',
 }
