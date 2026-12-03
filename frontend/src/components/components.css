@@ -224,3 +224,49 @@
     white-space: nowrap; /* um valor nunca é quebrado no meio */
   }
 }
+
+/* Ícone girando (carregando/atualizando), usado em vários botões */
+.girando {
+  animation: girar 1s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Selo de status do pedido ---------- */
+.selo-status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.selo-status--recebido {
+  background: #fff4d1;
+  color: #7a5200;
+}
+
+.selo-status--em_preparacao {
+  background: var(--cor-azul-suave);
+  color: var(--cor-azul-escuro);
+}
+
+.selo-status--pronto {
+  background: #e7f6ec;
+  color: #14532d;
+}
+
+.selo-status--entregue {
+  background: #eef1f5;
+  color: var(--cor-texto-suave);
+}
+
+.selo-status--cancelado {
+  background: #fdecec;
+  color: #a12b2b;
+}

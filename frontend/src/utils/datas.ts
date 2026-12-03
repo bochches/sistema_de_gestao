@@ -25,3 +25,13 @@ export function saudacao(): string {
   if (hora < 18) return 'Boa tarde'
   return 'Boa noite'
 }
+
+/** Hora de um momento vindo da API (ex.: "2026-12-03T17:05:00Z" → "14:05"), no fuso da loja. */
+export function horaNaLoja(dataIso: string): string {
+  return new Date(dataIso).toLocaleTimeString('pt-BR', {
+    timeZone: FUSO_LOJA,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  })
+}

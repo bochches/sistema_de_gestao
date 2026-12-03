@@ -1,0 +1,199 @@
+/* ---------- Barra com abas e botão de atualizar ---------- */
+.fila__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.fila__abas {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra);
+}
+
+.fila__aba {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--cor-texto-suave);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fila__aba span {
+  min-width: 24px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--cor-fundo);
+  font-size: 0.8rem;
+}
+
+.fila__aba--ativa {
+  background: var(--cor-marinho);
+  color: #fff;
+}
+
+.fila__aba--ativa span {
+  background: var(--cor-amarelo);
+  color: var(--cor-marinho);
+}
+
+.fila__atualizar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.875rem;
+  color: var(--cor-texto-suave);
+}
+
+.fila__status {
+  margin: 0;
+  color: var(--cor-texto-suave);
+}
+
+.fila__erro {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: var(--raio);
+  background: #fdecec;
+  color: var(--cor-erro);
+}
+
+/* ---------- Lista: cartões lado a lado, na ordem de chegada ---------- */
+.fila__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.cartao-pedido {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--raio);
+  border-left: 5px solid var(--cor-borda);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra);
+}
+
+/* Faixa colorida à esquerda acompanha o status */
+.cartao-pedido--recebido { border-left-color: var(--cor-amarelo); }
+.cartao-pedido--em_preparacao { border-left-color: var(--cor-azul); }
+.cartao-pedido--pronto { border-left-color: var(--cor-sucesso); }
+.cartao-pedido--cancelado { border-left-color: var(--cor-erro); }
+
+.cartao-pedido__topo {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.cartao-pedido__numero {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 6px;
+  border-radius: var(--raio);
+  background: var(--cor-marinho);
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.cartao-pedido__cliente {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cartao-pedido__cliente strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--cor-marinho);
+}
+
+.cartao-pedido__cliente span {
+  font-size: 0.85rem;
+  color: var(--cor-texto-suave);
+}
+
+.cartao-pedido__itens {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+}
+
+.cartao-pedido__itens li + li {
+  margin-top: 4px;
+}
+
+.cartao-pedido__itens span {
+  color: var(--cor-texto-suave);
+}
+
+.cartao-pedido__endereco {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--cor-fundo);
+  font-size: 0.9rem;
+}
+
+.cartao-pedido__endereco svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--cor-azul);
+}
+
+.cartao-pedido__rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.cartao-pedido__total {
+  font-weight: 700;
+  color: var(--cor-marinho);
+}
+
+@media (max-width: 600px) {
+  .fila__barra {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .fila__abas {
+    display: flex;
+  }
+
+  .fila__aba {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .fila__atualizar {
+    justify-content: space-between;
+  }
+}
