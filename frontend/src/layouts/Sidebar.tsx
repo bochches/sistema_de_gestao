@@ -1,0 +1,46 @@
+import { IceCreamBowl, X } from 'lucide-react'
+import { NavLink } from 'react-router-dom'
+import { itensMenu } from '../config/menu'
+
+interface SidebarProps {
+  aberto: boolean
+  aoFechar: () => void
+}
+
+/**
+ * Menu lateral fixo.
+ * - No computador fica sempre visível.
+ * - No celular/tablet desliza por cima da tela quando "aberto" é true.
+ * O NavLink marca automaticamente o item da página atual com a classe "active".
+ */
+function Sidebar({ aberto, aoFechar }: SidebarProps) {
+  return (
+    <>
+      {/* Fundo escuro atrás do menu no celular; clicar nele fecha o menu */}
+      {aberto && <div className="sidebar__fundo" onClick={aoFechar} />}
+
+      <aside className={`sidebar ${aberto ? 'sidebar--aberto' : ''}`}>
+        <div className="sidebar__marca">
+          <IceCreamBowl size={28} className="sidebar__logo" aria-hidden />
+          <span>
+            Sorver <strong>Frios</strong>
+          </span>
+          <button className="sidebar__fechar" onClick={aoFechar} aria-label="Fechar menu">
+            <X size={22} />
+          </button>
+        </div>
+
+        <nav className="sidebar__nav">
+          {itensMenu.map(({ rotulo, caminho, icone: Icone }) => (
+            <NavLink key={caminho} to={caminho} className="sidebar__link" onClick={aoFechar}>
+              <Icone size={20} aria-hidden />
+              {rotulo}
+            </NavLink>
+          ))}
+        </nav>
+      </aside>
+    </>
+  )
+}
+
+export default Sidebar

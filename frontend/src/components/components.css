@@ -1,0 +1,71 @@
+/* ---------- Botão ---------- */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px; /* tamanho confortável para o toque no celular */
+  padding: 0 20px;
+  border-radius: var(--raio);
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.botao:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.botao--primario {
+  background: var(--cor-azul);
+  color: #fff;
+}
+
+.botao--primario:hover:not(:disabled) {
+  background: var(--cor-azul-escuro);
+}
+
+.botao--secundario {
+  background: var(--cor-superficie);
+  color: var(--cor-marinho);
+  border-color: var(--cor-borda);
+}
+
+.botao--secundario:hover:not(:disabled) {
+  background: var(--cor-azul-suave);
+}
+
+/* ---------- Card ---------- */
+.card {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: 20px;
+}
+
+.card__titulo {
+  font-size: 1rem;
+  margin-bottom: 12px;
+}
+
+/* ---------- Título da página ---------- */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.page-header h1 {
+  font-size: 1.5rem;
+}
+
+.page-header__descricao {
+  margin: 4px 0 0;
+  color: var(--cor-texto-suave);
+}
