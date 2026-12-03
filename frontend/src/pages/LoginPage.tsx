@@ -1,4 +1,5 @@
-import { IceCreamBowl, LogIn } from 'lucide-react'
+import { LogIn } from 'lucide-react'
+import logo from '../assets/logo-sorve-frios.png'
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import Button from '../components/Button'
@@ -67,9 +68,9 @@ function LoginPage() {
   return (
     <div className="login">
       <section className="login__marca">
-        <IceCreamBowl size={56} aria-hidden />
+        <img src={logo} alt="Logo da Sorve Frios: sorvetes e açaí" className="login__logo" width={180} height={180} />
         <h1>
-          Sorver <span>Frios</span>
+          Sorve <span>Frios</span>
         </h1>
         <p>Sistema de gestão de pedidos</p>
       </section>

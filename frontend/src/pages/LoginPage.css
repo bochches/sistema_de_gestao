@@ -17,6 +17,13 @@
   border-right: 4px solid var(--cor-amarelo);
 }
 
+.login__logo {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--cor-amarelo); /* contorno amarelo da marca */
+}
+
 .login__marca h1 {
   font-size: 2.25rem;
   color: #fff;
@@ -77,9 +84,10 @@
     border-bottom: 4px solid var(--cor-amarelo);
   }
 
-  .login__marca svg {
-    width: 36px;
-    height: 36px;
+  .login__logo {
+    width: 48px;
+    height: 48px;
+    box-shadow: 0 0 0 2px var(--cor-amarelo);
   }
 
   .login__marca h1 {

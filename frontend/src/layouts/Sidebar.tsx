@@ -1,5 +1,6 @@
-import { IceCreamBowl, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
+import logo from '../assets/logo-sorve-frios.png'
 import { itensMenu } from '../config/menu'
 import { useAuth } from '../contexts/useAuth'
 
@@ -26,9 +27,9 @@ function Sidebar({ aberto, aoFechar }: SidebarProps) {
 
       <aside className={`sidebar ${aberto ? 'sidebar--aberto' : ''}`}>
         <div className="sidebar__marca">
-          <IceCreamBowl size={28} className="sidebar__logo" aria-hidden />
+          <img src={logo} alt="" className="sidebar__logo" width={40} height={40} />
           <span>
-            Sorver <strong>Frios</strong>
+            Sorve <strong>Frios</strong>
           </span>
           <button className="sidebar__fechar" onClick={aoFechar} aria-label="Fechar menu">
             <X size={22} />

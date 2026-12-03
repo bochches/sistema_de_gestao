@@ -46,7 +46,10 @@
 }
 
 .sidebar__logo {
-  color: var(--cor-amarelo);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%; /* a logo oficial é redonda */
+  flex-shrink: 0;
 }
 
 .sidebar__fechar {
