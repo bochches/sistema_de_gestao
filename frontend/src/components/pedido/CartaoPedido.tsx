@@ -1,10 +1,22 @@
 import { MapPin } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { nomeCanal, nomeTipo } from '../../config/statusPedido'
-import type { Pedido } from '../../types/pedido'
+import type { Pedido, PedidoItem } from '../../types/pedido'
 import { horaNaLoja } from '../../utils/datas'
 import { emCentavos, formatarReais } from '../../utils/dinheiro'
 import SeloStatus from './SeloStatus'
+
+/**
+ * Nomes dos complementos/adicionais em ordem alfabética.
+ * A API nem sempre devolve na mesma ordem (ex.: depois de mudar o status),
+ * e o cartão não deve "embaralhar" na frente do atendente.
+ */
+function nomesDosExtras(item: PedidoItem): string {
+  return item.extras
+    .map((e) => e.itemCardapio.nome)
+    .sort((a, b) => a.localeCompare(b, 'pt-BR'))
+    .join(', ')
+}
 
 interface CartaoPedidoProps {
   pedido: Pedido
@@ -38,7 +50,7 @@ function CartaoPedido({ pedido, children }: CartaoPedidoProps) {
             <strong>
               {item.quantidade}× Açaí {item.tamanho.nome}
             </strong>
-            {item.extras.length > 0 && <span> — {item.extras.map((e) => e.itemCardapio.nome).join(', ')}</span>}
+            {item.extras.length > 0 && <span> — {nomesDosExtras(item)}</span>}
           </li>
         ))}
       </ul>

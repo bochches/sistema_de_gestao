@@ -24,7 +24,10 @@ function textoPreco(item: ItemCardapio, prefixo = '') {
  * Ao clicar em "Adicionar ao pedido", o item vai para o resumo e o formulário é limpo.
  */
 function MontarItem({ cardapio, aoAdicionar }: MontarItemProps) {
-  const tamanhos = cardapio.filter((i) => i.tipo === 'tamanho')
+  // A API devolve em ordem alfabética (G, M, P); pelo preço fica do menor para o maior (P, M, G).
+  const tamanhos = cardapio
+    .filter((i) => i.tipo === 'tamanho')
+    .sort((a, b) => emCentavos(a.preco) - emCentavos(b.preco))
   const complementos = cardapio.filter((i) => i.tipo === 'complemento')
   const adicionais = cardapio.filter((i) => i.tipo === 'adicional')
 
