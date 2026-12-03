@@ -1,0 +1,207 @@
+/* Computador: montar à esquerda, resumo fixo à direita */
+.novo-pedido {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+  align-items: start;
+}
+
+.novo-pedido__lateral {
+  position: sticky;
+  top: calc(var(--altura-cabecalho) + 16px);
+}
+
+.novo-pedido__status {
+  color: var(--cor-texto-suave);
+}
+
+/* ---------- Montar açaí ---------- */
+.montar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.montar__grupo {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.montar__grupo legend {
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--cor-marinho);
+}
+
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Botão de opção (tamanho, complemento, adicional): grande para o toque */
+.opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  cursor: pointer;
+}
+
+.opcao span {
+  font-size: 0.85rem;
+  color: var(--cor-texto-suave);
+}
+
+.opcao:hover {
+  border-color: var(--cor-azul);
+}
+
+.opcao--selecionada {
+  border-color: var(--cor-azul);
+  background: var(--cor-azul-suave);
+  color: var(--cor-marinho);
+  font-weight: 600;
+}
+
+/* Tamanho: botões maiores, com a letra em destaque */
+.opcao--tamanho {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  min-width: 88px;
+  min-height: 64px;
+  border-radius: var(--raio);
+}
+
+.opcao--tamanho strong {
+  font-size: 1.25rem;
+}
+
+.montar__rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.quantidade {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+.quantidade button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--cor-marinho);
+  cursor: pointer;
+}
+
+.quantidade button:disabled {
+  color: var(--cor-borda);
+  cursor: not-allowed;
+}
+
+.quantidade span {
+  min-width: 32px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+/* ---------- Resumo ---------- */
+.resumo {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resumo__item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.resumo__extras {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  color: var(--cor-texto-suave);
+}
+
+.resumo__direita {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.resumo__remover {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-top: -4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+}
+
+.resumo__remover:hover {
+  background: #fdecec;
+  color: var(--cor-erro);
+}
+
+.resumo__vazio {
+  margin: 0;
+  color: var(--cor-texto-suave);
+}
+
+.resumo__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px solid var(--cor-amarelo);
+}
+
+.resumo__total strong {
+  font-size: 1.5rem;
+  color: var(--cor-marinho);
+}
+
+.resumo__nota {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--cor-texto-suave);
+}
+
+/* Tablet e celular: resumo embaixo do formulário */
+@media (max-width: 1000px) {
+  .novo-pedido {
+    grid-template-columns: 1fr;
+  }
+
+  .novo-pedido__lateral {
+    position: static;
+  }
+}
