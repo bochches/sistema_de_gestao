@@ -1,3 +1,4 @@
+import type { NovoPedidoApi } from '../types/novoPedido'
 import type { Pedido, StatusPedido, TipoPedido } from '../types/pedido'
 import { api } from './api'
 
@@ -13,5 +14,16 @@ interface FiltrosPedidos {
  */
 export async function listarPedidos(filtros: FiltrosPedidos = {}): Promise<Pedido[]> {
   const resposta = await api.get<Pedido[]>('/pedidos', { params: filtros })
+  return resposta.data
+}
+
+/**
+ * Registra um pedido. Rota: POST /pedidos
+ * - 201: pedido criado agora.
+ * - 200: a API já tinha este id com o mesmo conteúdo (reenvio) e devolve o mesmo pedido.
+ * Nos dois casos o pedido está salvo; a resposta traz o número do dia e o total oficial.
+ */
+export async function criarPedido(pedido: NovoPedidoApi): Promise<Pedido> {
+  const resposta = await api.post<Pedido>('/pedidos', pedido)
   return resposta.data
 }

@@ -227,10 +227,46 @@
   font-size: 1.05rem;
 }
 
-.novo-pedido__aviso {
+/* A tela inteira é um <fieldset>: tiramos a borda e o espaçamento padrão dele */
+fieldset.novo-pedido {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.novo-pedido__erro,
+.novo-pedido__sucesso {
   margin: 0;
   padding: 10px 12px;
   border-radius: var(--raio);
-  background: var(--cor-azul-suave);
-  color: var(--cor-marinho);
+}
+
+.novo-pedido__erro {
+  background: #fdecec;
+  color: var(--cor-erro);
+}
+
+.novo-pedido__sucesso {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  background: #e7f6ec;
+  color: #14532d;
+}
+
+.novo-pedido__sucesso svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Ícone de carregando no botão */
+.girando {
+  animation: girar 1s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
 }

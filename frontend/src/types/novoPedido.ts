@@ -11,6 +11,16 @@ export interface ItemNoCarrinho {
   quantidade: number
 }
 
+/** Corpo de POST /pedidos (backend/src/pedidos/dto/criar-pedido.dto.ts). */
+export interface NovoPedidoApi {
+  id: string // UUID gerado no navegador
+  clienteNome: string
+  canal: CanalPedido
+  tipo: TipoPedido
+  endereco?: string // só na entrega
+  itens: { tamanhoId: string; quantidade: number; extras?: string[] }[]
+}
+
 /** Dados do cliente e da entrega preenchidos na tela (critério H03). */
 export interface DadosCliente {
   clienteNome: string
