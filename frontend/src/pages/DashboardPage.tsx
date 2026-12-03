@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Button from '../components/Button'
 import Card from '../components/Card'
+import MaisVendidos from '../components/MaisVendidos'
 import PageHeader from '../components/PageHeader'
 import ResumoVendas from '../components/ResumoVendas'
 import StatCard from '../components/StatCard'
@@ -104,8 +105,13 @@ function DashboardPage() {
             <p className="dashboard__status">Nenhum pedido registrado hoje até agora.</p>
           )}
 
-          {/* Vendas: só o administrador vê (critério H01) */}
-          {usuario?.papel === 'admin' && <ResumoVendas pedidos={pedidos} />}
+          {/* Vendas e mais vendidos: só o administrador vê (critério H01) */}
+          {usuario?.papel === 'admin' && (
+            <>
+              <ResumoVendas pedidos={pedidos} />
+              <MaisVendidos pedidos={pedidos} />
+            </>
+          )}
         </>
       )}
     </>

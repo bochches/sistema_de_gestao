@@ -41,3 +41,49 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Mais vendidos ---------- */
+.dashboard__rankings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.ranking {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ranking__linha {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.ranking__linha strong {
+  color: var(--cor-marinho);
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking__barra {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--cor-azul-suave);
+  overflow: hidden;
+}
+
+.ranking__barra span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--cor-amarelo);
+}
+
+.ranking__vazio {
+  margin: 0;
+  color: var(--cor-texto-suave);
+}
