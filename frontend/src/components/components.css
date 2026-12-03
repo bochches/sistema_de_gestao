@@ -176,3 +176,51 @@
   font-size: 0.9rem;
   color: var(--cor-texto-suave);
 }
+
+/* ---------- Tabela ---------- */
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela th,
+.tabela td {
+  padding: 10px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.tabela th {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+}
+
+.tabela tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Números alinhados à direita ficam mais fáceis de comparar */
+.tabela__numero {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Celular: card de indicador mais compacto para caber 2 por linha */
+@media (max-width: 600px) {
+  .stat-card {
+    min-width: 0;
+    gap: 10px;
+    padding: 14px 12px;
+  }
+
+  .stat-card__icone {
+    width: 36px;
+    height: 36px;
+  }
+
+  .stat-card__valor {
+    font-size: 1.3rem;
+    white-space: nowrap; /* um valor nunca é quebrado no meio */
+  }
+}

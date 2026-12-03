@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import Button from '../components/Button'
 import Card from '../components/Card'
 import PageHeader from '../components/PageHeader'
+import ResumoVendas from '../components/ResumoVendas'
 import StatCard from '../components/StatCard'
 import { useAuth } from '../contexts/useAuth'
 import { mensagemDeErro } from '../services/erros'
@@ -26,6 +27,7 @@ function resumirPedidos(pedidos: Pedido[]) {
 /**
  * Painel inicial.
  * Dados REAIS: os pedidos de hoje vêm de GET /pedidos?data=AAAA-MM-DD.
+ * As vendas são calculadas a partir desses mesmos pedidos.
  */
 function DashboardPage() {
   const { usuario } = useAuth()
@@ -101,6 +103,9 @@ function DashboardPage() {
           {resumo.total === 0 && (
             <p className="dashboard__status">Nenhum pedido registrado hoje até agora.</p>
           )}
+
+          {/* Vendas: só o administrador vê (critério H01) */}
+          {usuario?.papel === 'admin' && <ResumoVendas pedidos={pedidos} />}
         </>
       )}
     </>
