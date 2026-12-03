@@ -1,0 +1,18 @@
+/* 4 cards lado a lado no computador; vão quebrando de linha em telas menores */
+.dashboard__indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.dashboard__status {
+  color: var(--cor-texto-suave);
+}
+
+/* No celular, 2 cards por linha para caber mais informação na tela */
+@media (max-width: 600px) {
+  .dashboard__indicadores {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+}

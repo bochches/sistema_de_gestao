@@ -137,3 +137,42 @@
   margin: 4px 0 0;
   color: var(--cor-texto-suave);
 }
+
+/* ---------- Card de indicador ---------- */
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-left: 4px solid var(--cor-destaque);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+}
+
+.stat-card__icone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: var(--cor-destaque);
+  /* fundo clarinho da mesma cor do destaque */
+  background: color-mix(in srgb, var(--cor-destaque) 12%, transparent);
+}
+
+.stat-card__valor {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--cor-marinho);
+}
+
+.stat-card__rotulo {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  color: var(--cor-texto-suave);
+}
