@@ -1,0 +1,89 @@
+/* 4 cards lado a lado no computador; vão quebrando de linha em telas menores */
+.dashboard__indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.dashboard__status {
+  color: var(--cor-texto-suave);
+}
+
+/* No celular, 2 cards por linha para caber mais informação na tela */
+@media (max-width: 600px) {
+  .dashboard__indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* minmax(0, ...) deixa o card encolher */
+    gap: 12px;
+  }
+}
+
+/* ---------- Seções extras (vendas) ---------- */
+.dashboard__secao {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.dashboard__subtitulo {
+  font-size: 1.15rem;
+}
+
+.dashboard__nota {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--cor-texto-suave);
+}
+
+/* Valores em reais são mais largos: no celular, um card de venda por linha */
+@media (max-width: 600px) {
+  .dashboard__indicadores--vendas {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Mais vendidos ---------- */
+.dashboard__rankings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.ranking {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ranking__linha {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.ranking__linha strong {
+  color: var(--cor-marinho);
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking__barra {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--cor-azul-suave);
+  overflow: hidden;
+}
+
+.ranking__barra span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--cor-amarelo);
+}
+
+.ranking__vazio {
+  margin: 0;
+  color: var(--cor-texto-suave);
+}

@@ -1,0 +1,422 @@
+/* Computador: montar à esquerda, resumo fixo à direita */
+.novo-pedido {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+  align-items: start;
+}
+
+.novo-pedido__lateral {
+  position: sticky;
+  top: calc(var(--altura-cabecalho) + 16px);
+}
+
+.novo-pedido__status {
+  color: var(--cor-texto-suave);
+}
+
+/* ---------- Montar açaí ---------- */
+.montar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.montar__grupo {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.montar__grupo legend {
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--cor-marinho);
+}
+
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Botão de opção (tamanho, complemento, adicional): grande para o toque */
+.opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  cursor: pointer;
+}
+
+.opcao span {
+  font-size: 0.85rem;
+  color: var(--cor-texto-suave);
+}
+
+.opcao:hover {
+  border-color: var(--cor-azul);
+}
+
+.opcao--selecionada {
+  border-color: var(--cor-azul);
+  background: var(--cor-azul-suave);
+  color: var(--cor-marinho);
+  font-weight: 600;
+}
+
+/* Tamanho: botões maiores, com a letra em destaque */
+.opcao--tamanho {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  min-width: 88px;
+  min-height: 64px;
+  border-radius: var(--raio);
+}
+
+.opcao--tamanho strong {
+  font-size: 1.25rem;
+}
+
+.montar__rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.quantidade {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+.quantidade button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--cor-marinho);
+  cursor: pointer;
+}
+
+.quantidade button:disabled {
+  color: var(--cor-borda);
+  cursor: not-allowed;
+}
+
+.quantidade span {
+  min-width: 32px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+/* ---------- Resumo ---------- */
+.resumo {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resumo__item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.resumo__extras {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  color: var(--cor-texto-suave);
+}
+
+.resumo__direita {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.resumo__remover {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-top: -4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+}
+
+.resumo__remover:hover {
+  background: #fdecec;
+  color: var(--cor-erro);
+}
+
+.resumo__vazio {
+  margin: 0;
+  color: var(--cor-texto-suave);
+}
+
+.resumo__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px solid var(--cor-amarelo);
+}
+
+.resumo__total strong {
+  font-size: 1.5rem;
+  color: var(--cor-marinho);
+}
+
+.resumo__nota {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--cor-texto-suave);
+}
+
+/* Tablet e celular: resumo embaixo do formulário */
+@media (max-width: 1000px) {
+  .novo-pedido {
+    grid-template-columns: 1fr;
+  }
+
+  .novo-pedido__lateral {
+    position: static;
+  }
+}
+
+/* ---------- Coluna principal e finalização ---------- */
+.novo-pedido__principal {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.resumo__acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.novo-pedido__finalizar {
+  width: 100%;
+  min-height: 52px;
+  font-size: 1.05rem;
+}
+
+/* A tela inteira é um <fieldset>: tiramos a borda e o espaçamento padrão dele */
+fieldset.novo-pedido {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.novo-pedido__erro,
+.novo-pedido__sucesso {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--raio);
+}
+
+.novo-pedido__erro {
+  background: #fdecec;
+  color: var(--cor-erro);
+}
+
+.novo-pedido__sucesso {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  background: #e7f6ec;
+  color: #14532d;
+}
+
+.novo-pedido__sucesso svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ---------- Pedidos guardados sem conexão (offline) ---------- */
+.novo-pedido__offline {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--raio);
+  background: #fff4d1;
+  color: #7a5200;
+}
+
+.novo-pedido__offline svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.pendentes {
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid #f3d27a;
+  border-radius: var(--raio);
+  background: #fffaf0;
+}
+
+.pendentes__topo {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  color: #7a5200;
+}
+
+.pendentes__topo svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.pendentes__topo h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.pendentes__topo p {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+}
+
+.pendentes__lista {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pendentes__lista li {
+  padding: 10px 0;
+  border-top: 1px solid #f3e2b3;
+}
+
+.pendentes__linha {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pendentes__linha > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pendentes__linha span {
+  font-size: 0.875rem;
+  color: var(--cor-texto-suave);
+}
+
+.pendentes__total {
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--cor-marinho) !important;
+}
+
+.pendentes__topo > div {
+  flex: 1;
+}
+
+/* Pedido que a API recusou: precisa de ação do atendente */
+.pendentes__item--recusado .pendentes__linha strong {
+  color: var(--cor-erro);
+}
+
+.pendentes__recusa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #fdecec;
+  color: #a12b2b;
+  font-size: 0.875rem;
+}
+
+.pendentes__recusa p {
+  flex: 1;
+  min-width: 200px;
+  margin: 0;
+}
+
+.pendentes__confirmar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pendentes__confirmar span {
+  font-weight: 600;
+}
+
+/* Aviso de pendentes enviados com sucesso */
+.pendentes__enviados {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 0 20px;
+  padding: 10px 12px;
+  border-radius: var(--raio);
+  background: #e7f6ec;
+  color: #14532d;
+}
+
+.pendentes__enviados svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.pendentes__enviados span {
+  flex: 1;
+}
+
+.pendentes__enviados button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .pendentes__topo {
+    flex-wrap: wrap;
+  }
+
+  .pendentes__topo .botao {
+    width: 100%;
+  }
+}

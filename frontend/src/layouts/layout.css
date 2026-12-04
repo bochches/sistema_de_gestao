@@ -1,0 +1,236 @@
+/* ---------- Estrutura geral ---------- */
+.layout {
+  min-height: 100vh;
+}
+
+/* No computador, o conteúdo começa depois do menu fixo */
+.layout__area {
+  margin-left: var(--largura-menu);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.layout__conteudo {
+  flex: 1;
+  padding: 24px;
+  max-width: 1200px;
+  width: 100%;
+}
+
+/* ---------- Menu lateral ---------- */
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--largura-menu);
+  background: var(--cor-marinho);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+  transition: transform 0.2s ease;
+}
+
+.sidebar__marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--altura-cabecalho);
+  padding: 0 20px;
+  font-size: 1.15rem;
+  border-bottom: 3px solid var(--cor-amarelo); /* detalhe amarelo da marca */
+}
+
+.sidebar__marca strong {
+  color: var(--cor-amarelo);
+}
+
+.sidebar__logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%; /* a logo oficial é redonda */
+  flex-shrink: 0;
+}
+
+.sidebar__fechar {
+  display: none; /* só aparece no celular */
+  margin-left: auto;
+  background: none;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+}
+
+.sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 12px;
+}
+
+.sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--raio);
+  color: #d6deeb;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.sidebar__link:hover {
+  background: var(--cor-marinho-claro);
+  color: #fff;
+}
+
+/* Item da página atual (classe colocada pelo NavLink) */
+.sidebar__link.active {
+  background: var(--cor-azul);
+  color: #fff;
+}
+
+.sidebar__fundo {
+  display: none;
+}
+
+/* ---------- Cabeçalho ---------- */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: var(--altura-cabecalho);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  background: var(--cor-superficie);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.header__menu {
+  display: none; /* só aparece no celular */
+  background: none;
+  border: 0;
+  color: var(--cor-marinho);
+  cursor: pointer;
+  padding: 4px;
+}
+
+.header__usuario {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header__textos {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+}
+
+.header__nome {
+  font-weight: 600;
+  color: var(--cor-marinho);
+}
+
+.header__papel {
+  font-size: 0.8rem;
+  color: var(--cor-texto-suave);
+}
+
+.header__avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--cor-marinho);
+  color: var(--cor-amarelo);
+  font-weight: 700;
+}
+
+.header__sair {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+}
+
+.header__sair:hover {
+  color: var(--cor-erro);
+  border-color: var(--cor-erro);
+}
+
+/* ---------- Tablet e celular (até 900px) ---------- */
+@media (max-width: 900px) {
+  .layout__area {
+    margin-left: 0;
+  }
+
+  .layout__conteudo {
+    padding: 16px;
+  }
+
+  /* O menu sai da tela e volta quando recebe a classe --aberto */
+  .sidebar {
+    transform: translateX(-100%);
+  }
+
+  .sidebar--aberto {
+    transform: translateX(0);
+  }
+
+  .sidebar__fechar,
+  .header__menu {
+    display: block;
+  }
+
+  .sidebar__fundo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 37, 69, 0.45);
+    z-index: 15;
+  }
+
+  .header {
+    padding: 0 16px;
+  }
+}
+
+/* ---------- Indicador de pedidos pendentes de envio (offline) ---------- */
+.header__pendentes {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #fff4d1;
+  color: #7a5200;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.header__pendentes:hover {
+  background: #ffe9a8;
+}
+
+.header__pendentes + .header__usuario {
+  margin-left: 16px;
+}
+
+@media (max-width: 600px) {
+  /* No celular fica só o ícone e o número */
+  .header__pendentes span {
+    display: none;
+  }
+}

@@ -1,0 +1,68 @@
+/*
+ * Estilos globais e identidade visual da Sorve Frios.
+ * Todas as cores e medidas ficam aqui, como variáveis CSS.
+ * Para mudar uma cor no sistema inteiro, basta mudar a variável.
+ */
+:root {
+  /* Cores da marca */
+  --cor-marinho: #0b2545;        /* principal: menu lateral, títulos */
+  --cor-marinho-claro: #13315c;  /* hover sobre o marinho */
+  --cor-azul: #2f6fde;           /* botões e destaques */
+  --cor-azul-escuro: #2459b8;    /* hover dos botões */
+  --cor-azul-suave: #e8f0fd;     /* fundo de itens selecionados */
+  --cor-amarelo: #f5b700;        /* detalhes da marca */
+
+  /* Neutros */
+  --cor-fundo: #f4f6fa;
+  --cor-superficie: #ffffff;
+  --cor-borda: #e2e7ef;
+  --cor-texto: #1e2a3b;
+  --cor-texto-suave: #5b6b82;
+
+  /* Estados (usados depois nos status dos pedidos e alertas) */
+  --cor-sucesso: #1f9d55;
+  --cor-alerta: #d98e04;
+  --cor-erro: #d64545;
+
+  /* Medidas */
+  --raio: 10px;
+  --sombra: 0 1px 3px rgba(11, 37, 69, 0.08);
+  --largura-menu: 240px;
+  --altura-cabecalho: 64px;
+
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--cor-fundo);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--cor-marinho);
+  line-height: 1.25;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: var(--cor-azul);
+}
