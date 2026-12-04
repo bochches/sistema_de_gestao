@@ -1,9 +1,10 @@
-import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { Check, Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { ItemCardapio } from '../itens-cardapio/item-cardapio.entity';
 import { Pedido } from './pedido.entity';
 import { PedidoItemExtra } from './pedido-item-extra.entity';
 
 @Entity('pedido_item')
+@Check('CHK_pedido_item_quantidade', '"quantidade" > 0')
 export class PedidoItem {
   @PrimaryGeneratedColumn('uuid') id: string;
 
