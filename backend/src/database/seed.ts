@@ -69,4 +69,7 @@ async function run() {
 
   await dataSource.destroy();
 }
-run();
+run().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

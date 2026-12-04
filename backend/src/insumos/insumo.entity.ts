@@ -1,6 +1,8 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Check, Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity('insumo')
+@Check('CHK_insumo_quantidade_atual', '"quantidade_atual" >= 0')
+@Check('CHK_insumo_quantidade_minima', '"quantidade_minima" >= 0')
 export class Insumo {
   @PrimaryGeneratedColumn('uuid') id: string;
   @Column({ unique: true }) nome: string;

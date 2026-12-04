@@ -5,21 +5,31 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, In, Repository } from 'typeorm';
+import { DataSource, EntityManager, In, Not, Repository } from 'typeorm';
+import { hoje } from '../common/datas';
 import { ItemCardapio, TipoItem } from '../itens-cardapio/item-cardapio.entity';
-import { CriarPedidoDto } from './dto/criar-pedido.dto';
-import { Pedido, StatusPedido, TipoPedido } from './pedido.entity';
+import { AtualizarPedidoDto } from './dto/atualizar-pedido.dto';
+import { CriarPedidoDto, ItemPedidoDto } from './dto/criar-pedido.dto';
+import { PedidoItem } from './pedido-item.entity';
 import { PedidoStatusLog } from './pedido-status-log.entity';
+import { Pedido, StatusPedido, TipoPedido } from './pedido.entity';
 
-const FUSO = 'America/Recife';
 const centavos = (v: string) => Math.round(Number(v) * 100);
 const emReais = (c: number) => (c / 100).toFixed(2);
-const hoje = () => new Date().toLocaleDateString('sv-SE', { timeZone: FUSO }); // AAAA-MM-DD
 
 const erro422 = (codigo: string, mensagem: string) =>
   new UnprocessableEntityException({ codigo, mensagem });
 
-const TRANSICOES: Record<StatusPedido, StatusPedido[]> = {
+const pedidoNaoEncontrado = () =>
+  new NotFoundException({
+    codigo: 'PEDIDO_NAO_ENCONTRADO',
+    mensagem: 'Pedido não encontrado.',
+  });
+
+/** Status que já saíram da fila de atendimento. */
+export const STATUS_FINAIS = [StatusPedido.ENTREGUE, StatusPedido.CANCELADO];
+
+export const TRANSICOES: Record<StatusPedido, StatusPedido[]> = {
   [StatusPedido.RECEBIDO]: [StatusPedido.EM_PREPARACAO, StatusPedido.CANCELADO],
   [StatusPedido.EM_PREPARACAO]: [StatusPedido.PRONTO, StatusPedido.CANCELADO],
   [StatusPedido.PRONTO]: [StatusPedido.ENTREGUE, StatusPedido.CANCELADO],
@@ -27,10 +37,13 @@ const TRANSICOES: Record<StatusPedido, StatusPedido[]> = {
   [StatusPedido.CANCELADO]: [],
 };
 
+const RELACOES = { itens: { tamanho: true, extras: { itemCardapio: true } } };
+
 @Injectable()
 export class PedidosService {
   constructor(
     @InjectRepository(Pedido) private pedidos: Repository<Pedido>,
+    @InjectRepository(PedidoStatusLog) private logs: Repository<PedidoStatusLog>,
     private dataSource: DataSource,
   ) {}
 
@@ -66,31 +79,42 @@ export class PedidosService {
 
   // ---------- regras simples ----------
   private validarRegras(dto: CriarPedidoDto) {
-    if (!dto.itens || dto.itens.length === 0) {
-      throw erro422('SEM_ITENS', 'O pedido precisa ter pelo menos um item.');
+    if (!dto.clienteNome?.trim()) {
+      throw erro422('CLIENTE_OBRIGATORIO', 'O nome do cliente é obrigatório.');
     }
-    if (dto.itens.some((i) => i.quantidade < 1)) {
-      throw erro422('QUANTIDADE_INVALIDA', 'A quantidade de cada item deve ser maior que zero.');
-    }
+    this.validarItens(dto.itens);
     if (dto.tipo === TipoPedido.ENTREGA && !dto.endereco?.trim()) {
       throw erro422('ENDERECO_OBRIGATORIO', 'O endereço é obrigatório para pedidos de entrega.');
     }
   }
 
-  // ---------- gravação (dentro da transação) ----------
-  private async gravar(m: DataSource['manager'], dto: CriarPedidoDto, usuarioId: string) {
-    // Busca no cardápio todos os itens citados (tamanhos e extras)
+  private validarItens(itens: ItemPedidoDto[] | undefined) {
+    if (!itens || itens.length === 0) {
+      throw erro422('SEM_ITENS', 'O pedido precisa ter pelo menos um item.');
+    }
+    if (itens.some((i) => i.quantidade < 1)) {
+      throw erro422('QUANTIDADE_INVALIDA', 'A quantidade de cada item deve ser maior que zero.');
+    }
+  }
+
+  // ---------- itens e complementos ----------
+  /**
+   * Confere no cardápio os tamanhos e extras de cada item e calcula o total.
+   * Os preços são copiados do cardápio neste momento (mudança de preço depois
+   * não altera pedidos já registrados).
+   */
+  private async montarItens(m: EntityManager, itensDto: ItemPedidoDto[]) {
     const ids = new Set<string>();
-    dto.itens.forEach((i) => {
+    itensDto.forEach((i) => {
       ids.add(i.tamanhoId);
       (i.extras ?? []).forEach((x) => ids.add(x));
     });
     const encontrados = await m.find(ItemCardapio, { where: { id: In([...ids]) } });
     const cardapio = new Map(encontrados.map((c) => [c.id, c]));
 
-    // Valida e calcula o total (em centavos, para não ter erro de arredondamento)
+    // total em centavos, para não ter erro de arredondamento
     let total = 0;
-    const itens = dto.itens.map((item) => {
+    const itens = itensDto.map((item) => {
       const tamanho = cardapio.get(item.tamanhoId);
       if (!tamanho || !tamanho.ativo || tamanho.tipo !== TipoItem.TAMANHO) {
         throw erro422('TAMANHO_INVALIDO', 'Tamanho inexistente, inativo ou de tipo incorreto.');
@@ -105,11 +129,25 @@ export class PedidosService {
       const porUnidade =
         centavos(tamanho.preco) + extras.reduce((soma, e) => soma + centavos(e.preco), 0);
       total += porUnidade * item.quantidade;
-      return { tamanho, quantidade: item.quantidade, extras };
+      return {
+        tamanho,
+        quantidade: item.quantidade,
+        precoUnitario: tamanho.preco,
+        extras: extras.map((e) => ({ itemCardapio: e, preco: e.preco })),
+      };
     });
+    return { itens, total };
+  }
 
-    // Número sequencial do dia (a fila de atendimento)
+  // ---------- gravação (dentro da transação) ----------
+  private async gravar(m: EntityManager, dto: CriarPedidoDto, usuarioId: string) {
+    const { itens, total } = await this.montarItens(m, dto.itens);
+
+    // Número sequencial do dia (a fila de atendimento). O lock (liberado no fim
+    // da transação) faz pedidos simultâneos pegarem números em sequência, em vez
+    // de disputarem o mesmo número e caírem no erro de unicidade.
     const dataDia = hoje();
+    await m.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`pedido-numero-${dataDia}`]);
     const r = await m
       .createQueryBuilder(Pedido, 'p')
       .select('COALESCE(MAX(p.numeroDia), 0)', 'max')
@@ -117,7 +155,6 @@ export class PedidosService {
       .getRawOne();
     const numeroDia = Number(r.max) + 1;
 
-    // Pedido + itens + extras (os preços são copiados do cardápio neste momento)
     const pedido = m.create(Pedido, {
       id: dto.id,
       dataDia,
@@ -129,20 +166,24 @@ export class PedidosService {
       status: StatusPedido.RECEBIDO,
       total: emReais(total),
       criadoPor: { id: usuarioId } as any,
-      itens: itens.map((i) => ({
-        tamanho: i.tamanho,
-        quantidade: i.quantidade,
-        precoUnitario: i.tamanho.preco,
-        extras: i.extras.map((e) => ({ itemCardapio: e, preco: e.preco })),
-      })) as any,
+      itens: itens as any,
     });
     await m.save(pedido);
 
     // Primeiro registro do histórico de status
-    await m.save(
+    await this.registrarStatus(m, dto.id, StatusPedido.RECEBIDO, usuarioId);
+  }
+
+  private registrarStatus(
+    m: EntityManager,
+    pedidoId: string,
+    status: StatusPedido,
+    usuarioId: string,
+  ) {
+    return m.save(
       m.create(PedidoStatusLog, {
-        pedido: { id: dto.id } as any,
-        status: StatusPedido.RECEBIDO,
+        pedido: { id: pedidoId } as any,
+        status,
         usuario: { id: usuarioId } as any,
       }),
     );
@@ -165,12 +206,12 @@ export class PedidosService {
 
   private assinaturaDto(d: CriarPedidoDto) {
     return JSON.stringify({
-      c: d.clienteNome.trim(),
+      c: (d.clienteNome ?? '').trim(),
       canal: d.canal,
       tipo: d.tipo,
       e: (d.endereco ?? '').trim(),
       i: this.ordenar(
-        d.itens.map((i) => ({
+        (d.itens ?? []).map((i) => ({
           t: i.tamanhoId,
           q: i.quantidade,
           x: [...new Set(i.extras ?? [])].sort(),
@@ -195,6 +236,56 @@ export class PedidosService {
     });
   }
 
+  // ---------- edição ----------
+  /** Edita um pedido. Só é permitido enquanto o status é "recebido". */
+  async atualizar(id: string, dto: AtualizarPedidoDto) {
+    await this.dataSource.transaction(async (m) => {
+      const pedido = await m.findOne(Pedido, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!pedido) throw pedidoNaoEncontrado();
+      if (pedido.status !== StatusPedido.RECEBIDO) {
+        throw new ConflictException({
+          codigo: 'PEDIDO_NAO_EDITAVEL',
+          mensagem: `Só é possível editar pedidos com status 'recebido' (atual: '${pedido.status}').`,
+        });
+      }
+
+      if (dto.clienteNome !== undefined) {
+        if (!dto.clienteNome.trim()) {
+          throw erro422('CLIENTE_OBRIGATORIO', 'O nome do cliente é obrigatório.');
+        }
+        pedido.clienteNome = dto.clienteNome.trim();
+      }
+      if (dto.canal !== undefined) pedido.canal = dto.canal;
+      if (dto.tipo !== undefined) pedido.tipo = dto.tipo;
+      if (dto.endereco !== undefined) pedido.endereco = dto.endereco.trim() || null;
+      if (pedido.tipo === TipoPedido.ENTREGA && !pedido.endereco) {
+        throw erro422('ENDERECO_OBRIGATORIO', 'O endereço é obrigatório para pedidos de entrega.');
+      }
+
+      if (dto.itens !== undefined) {
+        this.validarItens(dto.itens);
+        const { itens, total } = await this.montarItens(m, dto.itens);
+        // os extras saem junto (onDelete CASCADE)
+        await m
+          .createQueryBuilder()
+          .delete()
+          .from(PedidoItem)
+          .where('pedido_id = :id', { id })
+          .execute();
+        await m.save(
+          itens.map((i) => m.create(PedidoItem, { ...i, pedido: { id } as any } as any)),
+        );
+        pedido.total = emReais(total);
+      }
+
+      await m.save(pedido);
+    });
+    return this.buscarCompleto(id);
+  }
+
   // ---------- mudança de status ----------
   async mudarStatus(id: string, novoStatus: StatusPedido, usuarioId: string) {
     await this.dataSource.transaction(async (m) => {
@@ -203,12 +294,7 @@ export class PedidosService {
         where: { id },
         lock: { mode: 'pessimistic_write' },
       });
-      if (!pedido) {
-        throw new NotFoundException({
-          codigo: 'PEDIDO_NAO_ENCONTRADO',
-          mensagem: 'Pedido não encontrado.',
-        });
-      }
+      if (!pedido) throw pedidoNaoEncontrado();
       if (!TRANSICOES[pedido.status].includes(novoStatus)) {
         throw new ConflictException({
           codigo: 'TRANSICAO_INVALIDA',
@@ -217,46 +303,54 @@ export class PedidosService {
       }
       pedido.status = novoStatus;
       await m.save(pedido);
-      await m.save(
-        m.create(PedidoStatusLog, {
-          pedido: { id } as any,
-          status: novoStatus,
-          usuario: { id: usuarioId } as any,
-        }),
-      );
+      await this.registrarStatus(m, id, novoStatus, usuarioId);
     });
     return this.buscarCompleto(id);
   }
 
+  /** Histórico de status do pedido, do mais antigo para o mais recente. */
+  async historico(id: string) {
+    if (!(await this.pedidos.exists({ where: { id } }))) throw pedidoNaoEncontrado();
+    const logs = await this.logs.find({
+      where: { pedido: { id } },
+      relations: { usuario: true },
+      order: { em: 'ASC' },
+    });
+    return logs.map((l) => ({
+      id: l.id,
+      status: l.status,
+      em: l.em,
+      usuario: { id: l.usuario.id, nome: l.usuario.nome },
+    }));
+  }
+
   // ---------- listagem ----------
-  listar(filtros: { data?: string; status?: StatusPedido; tipo?: TipoPedido }) {
+  listar(filtros: {
+    data?: string;
+    status?: StatusPedido;
+    tipo?: TipoPedido;
+    ativos?: boolean;
+  }) {
     const where: any = {};
     if (filtros.data) where.dataDia = filtros.data;
     if (filtros.status) where.status = filtros.status;
+    else if (filtros.ativos) where.status = Not(In(STATUS_FINAIS));
     if (filtros.tipo) where.tipo = filtros.tipo;
     return this.pedidos.find({
       where,
       order: { dataDia: 'ASC', numeroDia: 'ASC' }, // ordem de chegada: o mais antigo primeiro
-      relations: { itens: { tamanho: true, extras: { itemCardapio: true } } },
+      relations: RELACOES,
     });
   }
 
   async buscarOuFalhar(id: string) {
     const pedido = await this.buscarCompleto(id);
-    if (!pedido) {
-      throw new NotFoundException({
-        codigo: 'PEDIDO_NAO_ENCONTRADO',
-        mensagem: 'Pedido não encontrado.',
-      });
-    }
+    if (!pedido) throw pedidoNaoEncontrado();
     return pedido;
   }
 
   // ---------- consulta ----------
   buscarCompleto(id: string) {
-    return this.pedidos.findOne({
-      where: { id },
-      relations: { itens: { tamanho: true, extras: { itemCardapio: true } } },
-    });
+    return this.pedidos.findOne({ where: { id }, relations: RELACOES });
   }
 }
