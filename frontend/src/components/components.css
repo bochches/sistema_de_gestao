@@ -1,0 +1,281 @@
+/* ---------- Botão ---------- */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px; /* tamanho confortável para o toque no celular */
+  padding: 0 20px;
+  border-radius: var(--raio);
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.botao:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.botao--primario {
+  background: var(--cor-azul);
+  color: #fff;
+}
+
+.botao--primario:hover:not(:disabled) {
+  background: var(--cor-azul-escuro);
+}
+
+.botao--secundario {
+  background: var(--cor-superficie);
+  color: var(--cor-marinho);
+  border-color: var(--cor-borda);
+}
+
+.botao--secundario:hover:not(:disabled) {
+  background: var(--cor-azul-suave);
+}
+
+/* ---------- Campo de formulário ---------- */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo__rotulo {
+  font-weight: 600;
+  color: var(--cor-marinho);
+}
+
+.campo__caixa {
+  position: relative;
+}
+
+.campo__input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+}
+
+/* Espaço à direita para o botão de olho não ficar por cima do texto */
+.campo__input[type='password'],
+.campo__caixa:has(.campo__olho) .campo__input {
+  padding-right: 48px;
+}
+
+.campo__input:focus {
+  outline: none;
+  border-color: var(--cor-azul);
+  box-shadow: 0 0 0 3px var(--cor-azul-suave);
+}
+
+.campo__input--erro {
+  border-color: var(--cor-erro);
+}
+
+.campo__olho {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+}
+
+.campo__olho:hover {
+  background: var(--cor-azul-suave);
+  color: var(--cor-marinho);
+}
+
+.campo__erro {
+  font-size: 0.875rem;
+  color: var(--cor-erro);
+}
+
+/* ---------- Card ---------- */
+.card {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: 20px;
+}
+
+.card__titulo {
+  font-size: 1rem;
+  margin-bottom: 12px;
+}
+
+/* ---------- Título da página ---------- */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.page-header h1 {
+  font-size: 1.5rem;
+}
+
+.page-header__descricao {
+  margin: 4px 0 0;
+  color: var(--cor-texto-suave);
+}
+
+/* ---------- Card de indicador ---------- */
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-left: 4px solid var(--cor-destaque);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+}
+
+.stat-card__icone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: var(--cor-destaque);
+  /* fundo clarinho da mesma cor do destaque */
+  background: color-mix(in srgb, var(--cor-destaque) 12%, transparent);
+}
+
+.stat-card__valor {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--cor-marinho);
+}
+
+.stat-card__rotulo {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  color: var(--cor-texto-suave);
+}
+
+/* ---------- Tabela ---------- */
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela th,
+.tabela td {
+  padding: 10px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.tabela th {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+}
+
+.tabela tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Números alinhados à direita ficam mais fáceis de comparar */
+.tabela__numero {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Celular: card de indicador mais compacto para caber 2 por linha */
+@media (max-width: 600px) {
+  .stat-card {
+    min-width: 0;
+    gap: 10px;
+    padding: 14px 12px;
+  }
+
+  .stat-card__icone {
+    width: 36px;
+    height: 36px;
+  }
+
+  .stat-card__valor {
+    font-size: 1.3rem;
+    white-space: nowrap; /* um valor nunca é quebrado no meio */
+  }
+}
+
+/* Ícone girando (carregando/atualizando), usado em vários botões */
+.girando {
+  animation: girar 1s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Selo de status do pedido ---------- */
+.selo-status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.selo-status--recebido {
+  background: #fff4d1;
+  color: #7a5200;
+}
+
+.selo-status--em_preparacao {
+  background: var(--cor-azul-suave);
+  color: var(--cor-azul-escuro);
+}
+
+.selo-status--pronto {
+  background: #e7f6ec;
+  color: #14532d;
+}
+
+.selo-status--entregue {
+  background: #eef1f5;
+  color: var(--cor-texto-suave);
+}
+
+.selo-status--cancelado {
+  background: #fdecec;
+  color: #a12b2b;
+}
+
+/* Botão vermelho para ações que não têm volta (cancelar pedido, descartar) */
+.botao.acoes-status__perigo {
+  background: var(--cor-erro);
+}
+
+.botao.acoes-status__perigo:hover:not(:disabled) {
+  background: #b83838;
+}

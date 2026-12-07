@@ -1,16 +1,10 @@
-import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
-import { FiltroErros } from './common/filtro-erros';
+import { configurarApp } from './configurar-app';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-
-  app.setGlobalPrefix('api/v1');
-  app.enableCors(); // libera o front durante o desenvolvimento
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
-  app.useGlobalFilters(new FiltroErros());
+  const app = configurarApp(await NestFactory.create(AppModule));
 
   const config = new DocumentBuilder()
     .setTitle('API Sorver Frios')
@@ -22,4 +16,4 @@ async function bootstrap() {
 
   await app.listen(process.env.PORT ?? 3000);
 }
-bootstrap();
+void bootstrap();

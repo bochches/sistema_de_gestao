@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Check, Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { Pedido } from '../pedidos/pedido.entity';
 import { Usuario } from '../usuarios/usuario.entity';
 import { Insumo } from './insumo.entity';
@@ -10,6 +10,7 @@ export enum TipoMovimentacao {
 }
 
 @Entity('movimentacao_estoque')
+@Check('CHK_movimentacao_quantidade', '"quantidade" <> 0')
 export class MovimentacaoEstoque {
   @PrimaryGeneratedColumn('uuid') id: string;
 
