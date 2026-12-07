@@ -16,4 +16,4 @@ COPY --from=build /app/dist ./dist
 USER node
 EXPOSE 3000
 # aplica as migrations pendentes e sobe a API
-CMD ["sh", "-c", "npm run migration:run:prod && node dist/main"]
+CMD ["sh", "-c", "npm run migration:run:prod && node dist/database/seed.js && node dist/main"]
