@@ -2,7 +2,8 @@
 export type Papel = 'admin' | 'funcionario' | 'entregador'
 
 /**
- * Tipos que espelham as respostas da API (backend/src/auth/auth.service.ts).
+ * Usuário logado, como o back-end devolve em POST /auth/login e GET /auth/me
+ * (backend/src/auth/auth.controller.ts).
  * Se o back-end mudar o formato, é aqui que ajustamos.
  */
 export interface Usuario {
@@ -10,10 +11,4 @@ export interface Usuario {
   nome: string
   email: string
   papel: Papel
-}
-
-/** Resposta de POST /auth/login */
-export interface RespostaLogin {
-  token: string
-  usuario: Usuario
 }
