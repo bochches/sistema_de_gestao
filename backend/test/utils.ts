@@ -1,6 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
+import session from 'express-session';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
@@ -48,23 +49,35 @@ export async function prepararBanco(): Promise<Record<string, string>> {
 
 export async function criarApp(): Promise<INestApplication> {
   const modulo = await Test.createTestingModule({ imports: [AppModule] }).compile();
-  const app = configurarApp(modulo.createNestApplication());
+  const nest = modulo.createNestApplication();
+  // Sessão em memória (sem store): basta para os testes e não depende da tabela "sessions".
+  // Precisa ser registrada antes das rotas.
+  nest.use(
+    session({
+      secret: 'segredo-de-teste',
+      resave: false,
+      saveUninitialized: false,
+    }),
+  );
+  const app = configurarApp(nest);
   await app.init();
   return app;
 }
 
+/** Faz login e devolve o cookie de sessão (ex.: "connect.sid=s%3A..."). */
 export async function login(app: INestApplication, papel: keyof typeof USUARIOS) {
   const r = await request(app.getHttpServer())
     .post('/api/v1/auth/login')
     .send({ email: USUARIOS[papel].email, senha: SENHA })
     .expect(200);
-  return r.body.token as string;
+  const cookies = r.headers['set-cookie'] as unknown as string[];
+  return cookies.map((c) => c.split(';')[0]).join('; ');
 }
 
-/** Atalho para chamadas autenticadas: api(app, token).get('/pedidos') */
-export function api(app: INestApplication, token?: string) {
+/** Atalho para chamadas autenticadas: api(app, cookie).get('/pedidos') */
+export function api(app: INestApplication, cookie?: string) {
   const srv = request(app.getHttpServer());
-  const auth = (t: request.Test) => (token ? t.set('Authorization', `Bearer ${token}`) : t);
+  const auth = (t: request.Test) => (cookie ? t.set('Cookie', cookie) : t);
   return {
     get: (url: string) => auth(srv.get(`/api/v1${url}`)),
     post: (url: string) => auth(srv.post(`/api/v1${url}`)),

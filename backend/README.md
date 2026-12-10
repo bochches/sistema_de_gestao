@@ -2,7 +2,7 @@
 
 API REST do sistema de gestão da Sorver Frios: pedidos, cardápio, estoque e relatórios de vendas.
 
-- **Stack:** NestJS 12, TypeORM 1, PostgreSQL 16, JWT
+- **Stack:** NestJS 12, TypeORM 1, PostgreSQL 16, SESSION_SECRET
 - **Base das rotas:** `/api/v1`
 - **Documentação interativa (Swagger):** `http://localhost:3000/docs`
 - **Contrato completo:** [docs/api.md](../docs/api.md)
@@ -14,7 +14,7 @@ Pré-requisitos: Node.js 22.12+ (ou 24) e Docker.
 
 ```bash
 cd backend
-cp .env.example .env          # ajuste JWT_SECRET
+cp .env.example .env          # ajuste SESSION_SECRET
 docker compose up -d db       # Postgres na porta 5432
 npm install
 npm run migration:run         # cria as tabelas
@@ -36,8 +36,8 @@ Usuários do seed (senha `123456`):
 | `PORT` | `3000` | Porta HTTP |
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME` | `localhost`, `5432`, ... | Conexão com o Postgres |
 | `DB_SSL` | `false` | `true` em bancos hospedados que exigem SSL (Render, Neon, Supabase) |
-| `JWT_SECRET` | texto longo aleatório | Assinatura dos tokens |
-| `JWT_EXPIRES_IN` | `1d` | Validade do token |
+| `SESSION_SECRET` | texto longo aleatório | Assinatura dos tokens |
+| `SESSION_SECRET` | `1d` | Validade do token |
 | `TEST_DB_*` | ver `.env.example` | Banco dos testes de integração (opcional) |
 
 ## Scripts
@@ -84,7 +84,7 @@ docker compose exec api npm run seed:prod    # só na primeira vez
 
 1. Crie um banco Postgres no provedor e anote host, porta, usuário, senha e nome.
 2. Crie um serviço web apontando para este repositório, com diretório raiz `backend` e tipo Docker (o provedor usa o `Dockerfile`).
-3. Configure as variáveis de ambiente da tabela acima (`DB_SSL=true` se o banco exigir SSL; `JWT_SECRET` forte e diferente do de desenvolvimento).
+3. Configure as variáveis de ambiente da tabela acima (`DB_SSL=true` se o banco exigir SSL; `SESSION_SECRET` forte e diferente do de desenvolvimento).
 4. Depois do primeiro deploy, rode `npm run seed:prod` uma vez pelo shell do provedor e **troque as senhas** dos usuários de exemplo.
 5. Confira `GET /api/v1/health`.
 
@@ -94,7 +94,7 @@ Sem Docker, o mesmo fluxo é: `npm ci && npm run build`, depois `npm run migrati
 
 ```
 src/
-  auth/            login, JWT e guard de papéis
+  auth/            login, SESSION_SECRET e guard de papéis
   usuarios/        entidade e busca de usuários
   itens-cardapio/  tamanhos, complementos e adicionais
   pedidos/         CRUD de pedidos, itens/extras, status e histórico

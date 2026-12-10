@@ -1,6 +1,6 @@
 import { BadRequestException, Controller, Get, Query, UseGuards } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
-import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { SessionAuthGuard } from '../auth/session-auth.guard';
 import { Papeis, PapeisGuard } from '../auth/papeis';
 import { dataValida, hoje } from '../common/datas';
 import { Periodo } from './periodo';
@@ -13,8 +13,8 @@ const filtroInvalido = (mensagem: string) =>
 
 /** Relatórios são só do admin (seção 5.3 do planejamento). */
 @ApiTags('relatorios')
-@ApiBearerAuth()
-@UseGuards(AuthGuard('jwt'), PapeisGuard)
+@ApiCookieAuth()
+@UseGuards(SessionAuthGuard, PapeisGuard)
 @Controller('relatorios')
 export class RelatoriosController {
   constructor(private service: RelatoriosService) {}

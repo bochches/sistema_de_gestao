@@ -1,8 +1,8 @@
 import {
   Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards,
 } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
-import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { SessionAuthGuard } from '../auth/session-auth.guard';
 import { Papeis, PapeisGuard } from '../auth/papeis';
 import { AtualizarItemDto } from './dto/atualizar-item.dto';
 import { CriarItemDto } from './dto/criar-item.dto';
@@ -10,8 +10,8 @@ import { TipoItem } from './item-cardapio.entity';
 import { ItensCardapioService } from './itens-cardapio.service';
 
 @ApiTags('itens-cardapio')
-@ApiBearerAuth()
-@UseGuards(AuthGuard('jwt'), PapeisGuard)
+@ApiCookieAuth()
+@UseGuards(SessionAuthGuard, PapeisGuard)
 @Controller('itens-cardapio')
 export class ItensCardapioController {
   constructor(private service: ItensCardapioService) {}
