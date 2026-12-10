@@ -2,7 +2,7 @@
 
 API REST do sistema de gestão da Sorver Frios: pedidos, cardápio, estoque e relatórios de vendas.
 
-- **Stack:** NestJS 12, TypeORM 1, PostgreSQL 16, SESSION_SECRET
+- **Stack:** NestJS 12, TypeORM 1, PostgreSQL 16, sessão com cookie (express-session)
 - **Base das rotas:** `/api/v1`
 - **Documentação interativa (Swagger):** `http://localhost:3000/docs`
 - **Contrato completo:** [docs/api.md](../docs/api.md)
@@ -29,6 +29,13 @@ Usuários do seed (senha `123456`):
 | admin@sorver.com | admin |
 | funcionario@sorver.com | funcionario |
 
+## Autenticação
+
+Autenticação por sessão com cookie (`express-session`). As sessões ficam na tabela
+`sessions` do PostgreSQL. Faça login em `POST /auth/login`; o navegador guarda o
+cookie `connect.sid` (httpOnly) e o envia nas chamadas seguintes. `POST /auth/logout`
+encerra a sessão. No Swagger, basta fazer o login e testar as rotas.
+
 ## Variáveis de ambiente
 
 | Variável | Exemplo | Para quê |
@@ -36,8 +43,8 @@ Usuários do seed (senha `123456`):
 | `PORT` | `3000` | Porta HTTP |
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME` | `localhost`, `5432`, ... | Conexão com o Postgres |
 | `DB_SSL` | `false` | `true` em bancos hospedados que exigem SSL (Render, Neon, Supabase) |
-| `SESSION_SECRET` | texto longo aleatório | Assinatura dos tokens |
-| `SESSION_SECRET` | `1d` | Validade do token |
+| `SESSION_SECRET` | texto longo aleatório | Assina o cookie de sessão |
+| `FRONTEND_URL` | `http://localhost:5173` | Origem do front liberada no CORS (com cookies) |
 | `TEST_DB_*` | ver `.env.example` | Banco dos testes de integração (opcional) |
 
 ## Scripts
@@ -84,9 +91,11 @@ docker compose exec api npm run seed:prod    # só na primeira vez
 
 1. Crie um banco Postgres no provedor e anote host, porta, usuário, senha e nome.
 2. Crie um serviço web apontando para este repositório, com diretório raiz `backend` e tipo Docker (o provedor usa o `Dockerfile`).
-3. Configure as variáveis de ambiente da tabela acima (`DB_SSL=true` se o banco exigir SSL; `SESSION_SECRET` forte e diferente do de desenvolvimento).
+3. Configure as variáveis de ambiente da tabela acima (`DB_SSL=true` se o banco exigir SSL; `SESSION_SECRET` forte e diferente do de desenvolvimento; `FRONTEND_URL` com o endereço real do front).
 4. Depois do primeiro deploy, rode `npm run seed:prod` uma vez pelo shell do provedor e **troque as senhas** dos usuários de exemplo.
 5. Confira `GET /api/v1/health`.
+
+Em produção (`NODE_ENV=production`) o cookie de sessão é marcado como `secure`, então a API precisa ser servida por HTTPS (Render, Railway e Fly.io já fazem isso). Se a API ficar atrás de um proxy, pode ser necessário `app.set('trust proxy', 1)` no `main.ts`.
 
 Sem Docker, o mesmo fluxo é: `npm ci && npm run build`, depois `npm run migration:run:prod && npm run start:prod`.
 
@@ -94,7 +103,7 @@ Sem Docker, o mesmo fluxo é: `npm ci && npm run build`, depois `npm run migrati
 
 ```
 src/
-  auth/            login, SESSION_SECRET e guard de papéis
+  auth/            login/logout por sessão, guard de sessão e guard de papéis
   usuarios/        entidade e busca de usuários
   itens-cardapio/  tamanhos, complementos e adicionais
   pedidos/         CRUD de pedidos, itens/extras, status e histórico
