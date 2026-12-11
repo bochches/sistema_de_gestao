@@ -14,4 +14,9 @@ export class UsuariosService {
       .where('u.email = :email', { email })
       .getOne();
   }
+
+  async buscarPorId(id: string) {
+    return this.repo.findOne({ where: { id } });
+  }
+  
 }

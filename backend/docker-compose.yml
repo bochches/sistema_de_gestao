@@ -42,8 +42,7 @@ services:
       DB_USER: postgres
       DB_PASS: postgres
       DB_NAME: sorver
-      JWT_SECRET: troque-este-segredo
-      JWT_EXPIRES_IN: 1d
+      SESSION_SECRET: ${SESSION_SECRET}
     ports:
       - "3000:3000"
 

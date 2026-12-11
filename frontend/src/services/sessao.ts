@@ -1,56 +1,37 @@
-import type { RespostaLogin } from '../types/auth'
+import type { Usuario } from '../types/auth'
 
 /**
- * Guarda a sessão (token + dados básicos do usuário) no localStorage,
- * para o login continuar valendo depois de recarregar a página.
+ * Guarda só os dados básicos do usuário (id, nome, e-mail, papel) no localStorage,
+ * para a tela saber quem está logado depois de recarregar a página.
  *
- * O que NÃO é guardado: a senha. Ela só é usada no momento do login.
- * O token expira sozinho (JWT_EXPIRES_IN no back-end, hoje 1 dia).
+ * Não guarda senha nem token. A autenticação de verdade é o cookie de sessão
+ * (httpOnly), que o navegador envia sozinho e o JavaScript não consegue ler.
+ * Se a sessão no servidor vencer, a próxima chamada responde 401 e o
+ * AuthProvider faz o logout local.
  */
-const CHAVE = 'sorver-frios:sessao'
+const CHAVE = 'sorver-frios:usuario'
 
-export function salvarSessao(sessao: RespostaLogin) {
+export function salvarUsuario(usuario: Usuario) {
   try {
-    localStorage.setItem(CHAVE, JSON.stringify(sessao))
+    localStorage.setItem(CHAVE, JSON.stringify(usuario))
   } catch {
-    // Navegador sem armazenamento (ex.: modo privado): a sessão vale só até recarregar.
+    // Navegador sem armazenamento (ex.: modo privado): vale só até recarregar.
   }
 }
 
-export function lerSessao(): RespostaLogin | null {
+export function lerUsuario(): Usuario | null {
   try {
     const texto = localStorage.getItem(CHAVE)
-    if (!texto) return null
-    const sessao = JSON.parse(texto) as RespostaLogin
-    if (!sessao.token || tokenExpirado(sessao.token)) {
-      limparSessao()
-      return null
-    }
-    return sessao
+    return texto ? (JSON.parse(texto) as Usuario) : null
   } catch {
     return null
   }
 }
 
-export function limparSessao() {
+export function limparUsuario() {
   try {
     localStorage.removeItem(CHAVE)
   } catch {
     // nada a fazer
-  }
-}
-
-/**
- * Lê a data de expiração ("exp") de dentro do token JWT.
- * O JWT tem 3 partes separadas por ponto; a do meio é um JSON em base64.
- * Isso só evita mostrar o sistema com um token vencido — quem valida de verdade é a API.
- */
-function tokenExpirado(token: string): boolean {
-  try {
-    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
-    const { exp } = JSON.parse(atob(base64)) as { exp?: number }
-    return exp !== undefined && exp * 1000 < Date.now()
-  } catch {
-    return true // token ilegível: tratamos como vencido
   }
 }

@@ -15,14 +15,17 @@ describe('API: saúde, login e proteção das rotas (integração)', () => {
     expect(r.body.status).toBe('ok');
   });
 
-  it('login válido devolve token e usuário sem a senha', async () => {
+  it('login válido devolve o usuário sem a senha e grava o cookie de sessão', async () => {
     const r = await api(app)
       .post('/auth/login')
       .send({ email: USUARIOS.admin.email, senha: SENHA })
       .expect(200);
-    expect(r.body.token).toEqual(expect.any(String));
-    expect(r.body.usuario).toMatchObject({ email: USUARIOS.admin.email, papel: 'admin' });
-    expect(r.body.usuario.senhaHash).toBeUndefined();
+    expect(r.body).toMatchObject({ email: USUARIOS.admin.email, papel: 'admin' });
+    expect(r.body.token).toBeUndefined();
+    expect(r.body.senhaHash).toBeUndefined();
+    expect(r.headers['set-cookie']).toEqual(
+      expect.arrayContaining([expect.stringContaining('connect.sid')]),
+    );
   });
 
   it('senha errada gera 401 no formato padrão de erro', async () => {
@@ -35,17 +38,23 @@ describe('API: saúde, login e proteção das rotas (integração)', () => {
     });
   });
 
-  it.each(['/pedidos', '/insumos', '/relatorios/vendas'])('%s sem token gera 401', async (rota) => {
+  it.each(['/pedidos', '/insumos', '/relatorios/vendas'])('%s sem login gera 401', async (rota) => {
     await api(app).get(rota).expect(401);
   });
 
-  it('token inválido gera 401', async () => {
-    await api(app, 'token.falso.123').get('/pedidos').expect(401);
+  it('cookie de sessão inválido gera 401', async () => {
+    await api(app, 'connect.sid=s%3Afalso.123').get('/pedidos').expect(401);
   });
 
-  it('GET /auth/me devolve o usuário do token', async () => {
-    const token = await login(app, 'funcionario');
-    const r = await api(app, token).get('/auth/me').expect(200);
+  it('GET /auth/me devolve o usuário da sessão', async () => {
+    const cookie = await login(app, 'funcionario');
+    const r = await api(app, cookie).get('/auth/me').expect(200);
     expect(r.body).toMatchObject({ email: USUARIOS.funcionario.email, papel: 'funcionario' });
+  });
+
+  it('logout encerra a sessão', async () => {
+    const cookie = await login(app, 'funcionario');
+    await api(app, cookie).post('/auth/logout').expect(204);
+    await api(app, cookie).get('/auth/me').expect(401);
   });
 });
