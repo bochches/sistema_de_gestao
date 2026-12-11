@@ -2,8 +2,8 @@ import {
   BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe,
   Patch, Post, Query, Req, UseGuards,
 } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
-import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { SessionAuthGuard } from '../auth/session-auth.guard';
 import { Papeis, PapeisGuard } from '../auth/papeis';
 import { AtualizarInsumoDto } from './dto/atualizar-insumo.dto';
 import { CriarInsumoDto } from './dto/criar-insumo.dto';
@@ -12,8 +12,8 @@ import { InsumosService } from './insumos.service';
 
 /** Estoque é só do admin (seção 5.3 do planejamento). */
 @ApiTags('insumos')
-@ApiBearerAuth()
-@UseGuards(AuthGuard('jwt'), PapeisGuard)
+@ApiCookieAuth()
+@UseGuards(SessionAuthGuard, PapeisGuard)
 @Controller('insumos')
 export class InsumosController {
   constructor(private service: InsumosService) {}

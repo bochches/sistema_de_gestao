@@ -2,8 +2,8 @@ import {
   BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe,
   Patch, Post, Query, Req, Res, UseGuards,
 } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
-import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { SessionAuthGuard } from '../auth/session-auth.guard';
 import type { Response } from 'express';
 import { Papeis, PapeisGuard } from '../auth/papeis';
 import { dataValida } from '../common/datas';
@@ -17,8 +17,8 @@ const filtroInvalido = (mensagem: string) =>
   new BadRequestException({ codigo: 'FILTRO_INVALIDO', mensagem });
 
 @ApiTags('pedidos')
-@ApiBearerAuth()
-@UseGuards(AuthGuard('jwt'), PapeisGuard)
+@ApiCookieAuth()
+@UseGuards(SessionAuthGuard, PapeisGuard)
 @Controller('pedidos')
 export class PedidosController {
   constructor(private service: PedidosService) {}

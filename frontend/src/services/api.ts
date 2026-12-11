@@ -1,14 +1,18 @@
 import axios from 'axios'
-import { lerSessao } from './sessao'
 
 /**
  * Cliente HTTP único para conversar com a API NestJS.
  * O endereço vem da variável VITE_API_URL (arquivo .env, que não vai para o GitHub).
  * Se ela não existir, usamos o endereço padrão do back-end em desenvolvimento.
+ *
+ * A autenticação é por sessão com cookie: o navegador guarda o cookie
+ * "connect.sid" depois do login e o envia sozinho em toda chamada,
+ * desde que withCredentials esteja ligado.
  */
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api/v1',
   timeout: 10000,
+  withCredentials: true,
 })
 
 /**
