@@ -1,6 +1,6 @@
 # Sorver Frios: Sistema de Gestão
 
-Sistema de gestão para a **Sorver Frios**, uma loja de açaí que recebe pedidos pelo balcão, WhatsApp e Instagram. Ele organiza a fila de pedidos, acompanha o status de cada um, controla o estoque de ingredientes e mostra as vendas para o dono da loja.
+Sistema de gestão para a **Sorver Frios** uma loja de açaí que recebe pedidos pelo balcão, WhatsApp e Instagram. Ele organiza a fila de pedidos, acompanha o status de cada um, controla o estoque de ingredientes e mostra as vendas para o dono da loja.
 
 ## O problema
 
