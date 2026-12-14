@@ -7,7 +7,6 @@ import { FiltroErros } from './common/filtro-erros';
  */
 export function configurarApp(app: INestApplication) {
   app.setGlobalPrefix('api/v1');
-  app.enableCors(); // libera o front durante o desenvolvimento
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   app.useGlobalFilters(new FiltroErros());
   return app;

@@ -3,12 +3,16 @@ import session from 'express-session';
 import connectPgSimple from 'connect-pg-simple';
 import { Pool } from 'pg';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { configurarApp } from './configurar-app';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Atrás do proxy HTTPS da hospedagem; sem isso o cookie "secure" não é enviado.
+  app.set('trust proxy', 1);
 
   app.enableCors({
   origin: process.env.FRONTEND_URL ?? 'http://localhost:5173',
@@ -26,6 +30,7 @@ async function bootstrap() {
           user: process.env.DB_USER,
           password: process.env.DB_PASS,
           database: process.env.DB_NAME,
+          ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
         }),
         tableName: 'sessions',
         createTableIfMissing: true,

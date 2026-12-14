@@ -16,18 +16,7 @@ export const api = axios.create({
 })
 
 /**
- * Interceptor de requisição: roda antes de TODA chamada.
- * Se houver sessão, coloca o token no cabeçalho "Authorization: Bearer <token>",
- * que é o formato que o back-end espera (passport-jwt).
- */
-api.interceptors.request.use((config) => {
-  const sessao = lerSessao()
-  if (sessao) config.headers.Authorization = `Bearer ${sessao.token}`
-  return config
-})
-
-/**
- * Função chamada quando a API responder 401 (token vencido ou inválido).
+ * Função chamada quando a API responder 401 (sessão vencida ou inválida).
  * O AuthProvider registra aqui o que fazer (sair e voltar ao login).
  */
 let aoNaoAutorizado: () => void = () => {}
