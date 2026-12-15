@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/:caminho*", "destination": "https://TROQUE-PELO-ENDERECO-DA-API.onrender.com/api/:caminho*" },
+    { "source": "/api/:caminho*", "destination": "https://sistema-de-gestao-x3lj.onrender.com/api/:caminho*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
